@@ -23,7 +23,7 @@
 </head>
 <body>
   <h1>saddlepod // ble saddle-bag console</h1>
-  <p class="sub">18B live telemetry, 3D saddle-bag auto-tare, USB power-bank keepalive toggle & LittleFS /ride.bin extractor</p>
+  <p class="sub">20B live telemetry (IMU + MPL3115A2 baro), 3D saddle-bag auto-tare, USB power-bank keepalive toggle & LittleFS /ride.bin extractor</p>
 
   <div class="bar">
     <button id="btnConnect">Connect SaddlePod</button>
@@ -40,6 +40,7 @@
     <div class="card"><div class="label">Trail Chatter</div><div class="val" id="vChat">--</div></div>
     <div class="card"><div class="label">Surface Class</div><div class="val" id="vSurf">--</div></div>
     <div class="card"><div class="label">Dropper State</div><div class="val" id="vDrop">--</div></div>
+    <div class="card"><div class="label">Vert Speed (Baro)</div><div class="val" id="vVSpd">--</div></div>
     <div class="card"><div class="label">Last Jump / Total</div><div class="val" id="vJump">--</div></div>
   </div>
 
@@ -80,7 +81,7 @@
           a.href = URL.createObjectURL(blob);
           a.download = `saddlepod_${Date.now()}.bin`;
           a.click();
-          log(`[dump] downloaded ${total} bytes (${Math.floor(total / 22)} 1Hz records)`);
+          log(`[dump] downloaded ${total} bytes (${Math.floor(total / 24)} 1Hz records)`);
           dumpChunks = [];
           return;
         }
@@ -88,7 +89,7 @@
         return;
       }
 
-      if (dv.byteLength === 18) {
+      if (dv.byteLength >= 18) {
         const sway  = (dv.getInt16(0, true) / 10).toFixed(1);
         const lurch = (dv.getInt16(2, true) / 100).toFixed(2);
         const chat  = (dv.getInt16(4, true) / 100).toFixed(2);
@@ -105,6 +106,11 @@
         document.getElementById('vChat').textContent  = `${chat} G`;
         document.getElementById('vSurf').textContent  = surf;
         document.getElementById('vDrop').textContent  = `${drop} (${drops}x)`;
+        if (dv.byteLength >= 20) {
+          const vspd = dv.getInt16(18, true) / 100;
+          const slopeTag = vspd > 0.25 ? 'CLB' : (vspd < -0.40 ? 'DSC' : 'FLT');
+          document.getElementById('vVSpd').textContent = `${vspd >= 0 ? '+' : ''}${vspd.toFixed(2)} m/s (${slopeTag})`;
+        }
         if (Number(air) > 0) {
           document.getElementById('vJump').textContent = `${air}s / ${whip}° (#${jumps})`;
           log(`[jump] air=${air}s whip=${whip}deg total=${jumps}`);

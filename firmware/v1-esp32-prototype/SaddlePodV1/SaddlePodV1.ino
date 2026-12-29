@@ -20,6 +20,7 @@
 // SparkFun Default I2C Addresses
 #define ADDR_ACCEL 0x1D // SEN-12756 (MMA8452Q)
 #define ADDR_GYRO  0x69 // SEN-11977 (ITG-3200)
+#define ADDR_BARO  0x60 // SEN-11084 (MPL3115A2)
 
 // BLE UUIDs
 #define SVC_POD_UUID "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
@@ -39,6 +40,7 @@ struct __attribute__((packed)) RideRecord {
   uint16_t totalJumps;
   uint16_t surfAndDrop;
   uint16_t dropperDrops;
+  int16_t  vSpeedCmps;
 };
 
 // Persisted across deep-sleep wakes
@@ -79,12 +81,16 @@ unsigned long takeoffMs = 0, awaitingLandPeakUntil = 0;
 float airYawInt = 0.0f, maxAirWhip = 0.0f, currentLandPeakG = 0.0f;
 uint16_t latchedAirMs = 0, latchedWhipDeg10 = 0, latchedLandG100 = 0, totalJumps = 0;
 
-// Pure-IMU Dropper Post Estimator State
+// Pure-IMU + Barometric Dropper Post Estimator State
 float postVel = 0.0f, postDispMm = 0.0f, prevLinVert = 0.0f;
 unsigned long strokeStartMs = 0;
 bool trackingDrop = false;
 uint8_t dropperState = 0; // 0=UP, 1=MID, 2=SLAMMED
 uint16_t dropperDrops = 0, seatedPedalTicks = 0;
+
+// 1 Hz Non-Blocking Barometric Altimeter State (MPL3115A2 @ 0x60)
+bool hasBaro = false, baroPrimed = false;
+float baroAltM = 0.0f, prevBaroAltM = 0.0f, baroVSpeedMps = 0.0f;
 
 uint32_t currentUnixTime() {
   if (syncEpochBase > 0) {
@@ -119,6 +125,7 @@ void beep(int durationMs, int count = 1) {
 }
 
 void armAccelerometerWake() {
+  if (hasBaro) writeReg(ADDR_BARO, 0x26, 0xB8); // Put MPL3115A2 in 2uA standby
   writeReg(ADDR_GYRO, 0x3E, 0x40);  // Put gyro in low-power sleep
   writeReg(ADDR_ACCEL, 0x2A, 0x00); // Standby to configure MMA8452Q
   writeReg(ADDR_ACCEL, 0x0E, 0x00); // +/-2g sensitive parked range
@@ -132,11 +139,12 @@ void armAccelerometerWake() {
 }
 
 bool initAndVerifySensors() {
-  uint8_t whoAccel = 0, whoGyro = 0, clearIrq = 0;
+  uint8_t whoAccel = 0, whoGyro = 0, whoBaro = 0, clearIrq = 0;
   readRegs(ADDR_ACCEL, 0x0D, 1, &whoAccel); // Expect 0x2A
   readRegs(ADDR_GYRO,  0x00, 1, &whoGyro);  // Expect 0x68 or 0x69
-  Serial.printf("I2C Check -> MMA8452Q WHO_AM_I: 0x%02X (expect 0x2A) | ITG-3200: 0x%02X\n",
-                whoAccel, whoGyro);
+  readRegs(ADDR_BARO,  0x0C, 1, &whoBaro);  // Expect 0xC4
+  Serial.printf("I2C Check -> MMA8452Q: 0x%02X (expect 0x2A) | ITG-3200: 0x%02X (expect 0x68/0x69) | MPL3115A2: 0x%02X (expect 0xC4)\n",
+                whoAccel, whoGyro, whoBaro);
 
   if (whoAccel != 0x2A || whoGyro == 0x00) return false;
 
@@ -148,6 +156,17 @@ bool initAndVerifySensors() {
   writeReg(ADDR_GYRO, 0x3E, 0x01);          // Wake gyro, PLL with X-gyro ref
   writeReg(ADDR_GYRO, 0x16, 0x1A);          // +/-2000 deg/s, 98Hz LPF
   writeReg(ADDR_GYRO, 0x15, 0x04);          // 200Hz sample rate
+
+  hasBaro = (whoBaro == 0xC4);
+  baroPrimed = false;
+  if (hasBaro) {
+    writeReg(ADDR_BARO, 0x26, 0xB8);        // Standby, Altimeter mode (ALT=1), OSR=128 (~512ms, 0.3m res)
+    writeReg(ADDR_BARO, 0x13, 0x07);        // PT_DATA_CFG: enable PDR/TDR data-ready flags
+    writeReg(ADDR_BARO, 0x26, 0xB9);        // Active continuous Altimeter mode (non-blocking)
+  } else {
+    Serial.println("[WARN] MPL3115A2 (0x60) not detected — check 3V3/SDA/SCL (continuing with vSpeed=0)");
+  }
+
   delay(60);
   return true;
 }
@@ -293,7 +312,7 @@ void handleControlCommands() {
 
     File r = LittleFS.open(RIDE_LOG_PATH, FILE_READ);
     if (r) {
-      uint8_t chunk[220];
+      uint8_t chunk[240];
       while (r.available()) {
         size_t n = r.read(chunk, sizeof(chunk));
         pPodTx->setValue(chunk, n);
@@ -577,14 +596,42 @@ void loop() {
         if (fabs(vertJerk) > 140.0f && fabs(linVert) > 1.35f && fabs(linFore) < 0.75f && fabs(bikePitchRate) < 40.0f) {
           dropperState = 0; trackingDrop = false;
         }
-        if (fabs(hpVert) < 0.28f && fabs(bikeRollRate) > 4.0f && fabs(bikeRollRate) < 30.0f) {
-          if (++seatedPedalTicks >= 1200) { dropperState = 0; seatedPedalTicks = 0; }
-        } else if (fabs(hpVert) > 0.65f) seatedPedalTicks = 0;
+        // Barometric climb/descent disambiguation: lock dropper state during sustained descents
+        // (< -0.60 m/s) and speed up seated-pedaling UP confirmation during climbs (> +0.35 m/s).
+        bool descending = hasBaro && baroPrimed && (baroVSpeedMps < -0.60f);
+        uint16_t resetTicks = (hasBaro && baroPrimed && baroVSpeedMps > 0.35f) ? 600 : 1200;
+        if (!descending && fabs(hpVert) < 0.28f && fabs(bikeRollRate) > 4.0f && fabs(bikeRollRate) < 30.0f) {
+          if (++seatedPedalTicks >= resetTicks) { dropperState = 0; seatedPedalTicks = 0; }
+        } else if (fabs(hpVert) > 0.65f || descending) {
+          seatedPedalTicks = 0;
+        }
       }
     }
 
-    // 6. Every 1 Second: Classify Surface, Log to Flash & Notify BLE
+    // 6. Every 1 Second: Poll Baro, Classify Surface, Log to Flash & Notify BLE
     if (++sampleCount >= 200) {
+      if (hasBaro) {
+        uint8_t bBuf[4];
+        if (readRegs(ADDR_BARO, 0x00, 4, bBuf) && (bBuf[0] & 0x04)) {
+          int32_t raw20 = ((int32_t)((int8_t)bBuf[1]) << 12) | ((int32_t)bBuf[2] << 4) | (bBuf[3] >> 4);
+          float altM = raw20 / 16.0f;
+          if (!baroPrimed) {
+            baroAltM = altM;
+            prevBaroAltM = altM;
+            baroVSpeedMps = 0.0f;
+            baroPrimed = true;
+          } else {
+            float filtAlt = 0.60f * altM + 0.40f * baroAltM;
+            float rawRate = filtAlt - prevBaroAltM;
+            prevBaroAltM = filtAlt;
+            baroAltM = filtAlt;
+            if (fabs(rawRate) < 15.0f) { // reject bag-squeeze pressure transients
+              baroVSpeedMps = 0.65f * baroVSpeedMps + 0.35f * rawRate;
+            }
+          }
+        }
+      }
+
       float swayDeg = maxRoll - minRoll;
       float lurchG  = maxFore - minFore;
       float rmsChat = sqrtf(chatterSqSum / sampleCount);
@@ -597,6 +644,8 @@ void loop() {
       else if (zcrCount > 42) surface = 2;
       else surface = 1;
 
+      int16_t vSpeedCmps = (int16_t)round(constrain(baroVSpeedMps * 100.0f, -32000.0f, 32000.0f));
+
       RideRecord rec = {
         currentUnixTime(),
         (int16_t)round(swayDeg * 10.0f),
@@ -607,7 +656,8 @@ void loop() {
         latchedLandG100,
         totalJumps,
         (uint16_t)((surface << 8) | dropperState),
-        dropperDrops
+        dropperDrops,
+        vSpeedCmps
       };
 
       if (nowMs - lastMotionMs < 15000UL) {
@@ -616,12 +666,12 @@ void loop() {
 
       const char* surfNames[] = {"SMOOTH", "DIRT", "GRAVEL", "WASHBOARD", "ROCK"};
       const char* dropNames[] = {"UP", "MID", "DOWN"};
-      Serial.printf("Sway:%4.1fd | Lurch:%4.2fG | Surf:%-9s | Drop:%-4s(%u) | Air:%4ums Whip:%4.1fd Jumps:%u\n",
+      Serial.printf("Sway:%4.1fd | Lurch:%4.2fG | Surf:%-9s | Drop:%-4s(%u) | VSpd:%+5.2fm/s | Air:%4ums Whip:%4.1fd Jumps:%u\n",
                     swayDeg, lurchG, surfNames[surface], dropNames[dropperState],
-                    dropperDrops, latchedAirMs, latchedWhipDeg10 / 10.0f, totalJumps);
+                    dropperDrops, baroVSpeedMps, latchedAirMs, latchedWhipDeg10 / 10.0f, totalJumps);
 
       if (bleConnected) {
-        pPodTx->setValue(((const uint8_t*)&rec) + 4, 18);
+        pPodTx->setValue(((const uint8_t*)&rec) + 4, 20);
         pPodTx->notify();
       }
 

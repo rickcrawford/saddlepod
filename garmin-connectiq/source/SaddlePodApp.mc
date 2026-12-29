@@ -18,6 +18,7 @@ class SaddlePodFieldView extends WatchUi.SimpleDataField {
     private var _fSurf as FitContributor.Field;
     private var _fDropPos as FitContributor.Field;
     private var _fDrops as FitContributor.Field;
+    private var _fVSpeed as FitContributor.Field;
 
     private var _holdTicks as Number = 0;
     private var _lastAir as Float = 0.0f;
@@ -39,6 +40,7 @@ class SaddlePodFieldView extends WatchUi.SimpleDataField {
         _fSurf    = createField("surface",  8,  FitContributor.DATA_TYPE_UINT8,  { :mesgType => FitContributor.MESG_TYPE_RECORD,  :units => "cls" });
         _fDropPos = createField("drop_pos", 9,  FitContributor.DATA_TYPE_UINT8,  { :mesgType => FitContributor.MESG_TYPE_RECORD,  :units => "pos" });
         _fDrops   = createField("drops",    10, FitContributor.DATA_TYPE_UINT16, { :mesgType => FitContributor.MESG_TYPE_SESSION, :units => "drops" });
+        _fVSpeed  = createField("v_speed",  11, FitContributor.DATA_TYPE_FLOAT,  { :mesgType => FitContributor.MESG_TYPE_RECORD,  :units => "m/s" });
     }
 
     public function compute(info as Activity.Info) as Numeric or Duration or String or Null {
@@ -61,6 +63,7 @@ class SaddlePodFieldView extends WatchUi.SimpleDataField {
             _fSurf.setData(_ble.surfaceCode);
             _fDropPos.setData(_ble.dropperPos);
             _fDrops.setData(_ble.dropperCount);
+            _fVSpeed.setData(_ble.vSpeedMps);
         }
 
         if (_ble.airSec > 0.0f) {

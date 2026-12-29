@@ -15,7 +15,8 @@ import (
 	"time"
 )
 
-const recordSize = 22
+const recordSize = 24
+const legacyRecordSize = 22
 
 type PodRecord struct {
 	UnixSec      uint32
@@ -29,6 +30,7 @@ type PodRecord struct {
 	Surface      uint8
 	DropperState uint8
 	DropperDrops uint16
+	VSpeedMps    float64
 }
 
 type StravaWebhookEvent struct {
@@ -64,11 +66,19 @@ type Server struct {
 }
 
 func parseBinaryPodLog(raw []byte) []PodRecord {
-	n := len(raw) / recordSize
+	stride := recordSize
+	if len(raw) > 0 && len(raw)%recordSize != 0 && len(raw)%legacyRecordSize == 0 {
+		stride = legacyRecordSize
+	}
+	n := len(raw) / stride
 	out := make([]PodRecord, 0, n)
-	for i := 0; i+recordSize <= len(raw); i += recordSize {
-		b := raw[i : i+recordSize]
+	for i := 0; i+stride <= len(raw); i += stride {
+		b := raw[i : i+stride]
 		packed := binary.LittleEndian.Uint16(b[18:20])
+		var vSpeed float64
+		if stride >= recordSize {
+			vSpeed = float64(int16(binary.LittleEndian.Uint16(b[22:24]))) / 100.0
+		}
 		out = append(out, PodRecord{
 			UnixSec:      binary.LittleEndian.Uint32(b[0:4]),
 			SwayDeg:      float64(int16(binary.LittleEndian.Uint16(b[4:6]))) / 10.0,
@@ -81,6 +91,7 @@ func parseBinaryPodLog(raw []byte) []PodRecord {
 			Surface:      uint8(packed >> 8),
 			DropperState: uint8(packed & 0xFF),
 			DropperDrops: binary.LittleEndian.Uint16(b[20:22]),
+			VSpeedMps:    vSpeed,
 		})
 	}
 	return out
@@ -129,7 +140,7 @@ func summarizeAndJoin(act StravaActivity, streams StreamSet, recs []PodRecord) s
 	startUnix := act.StartDate.Unix()
 	podAt := resolveStartOffset(recs, startUnix, streams.Time.Data, streams.Moving.Data)
 
-	var effSum, swaySum, maxAir, maxWhip, maxLand float64
+	var effSum, swaySum, maxAir, maxWhip, maxLand, climbM, descentM float64
 	var effCount, matched int
 	var jumps, drops uint16
 	var surfCounts [5]int
@@ -141,6 +152,11 @@ func summarizeAndJoin(act StravaActivity, streams StreamSet, recs []PodRecord) s
 		}
 		matched++
 		swaySum += p.SwayDeg
+		if p.VSpeedMps > 0.08 {
+			climbM += p.VSpeedMps
+		} else if p.VSpeedMps < -0.08 {
+			descentM += -p.VSpeedMps
+		}
 		if p.Surface < 5 {
 			surfCounts[p.Surface]++
 		}
@@ -176,9 +192,14 @@ func summarizeAndJoin(act StravaActivity, streams StreamSet, recs []PodRecord) s
 	}
 	pct := func(c int) int { return int(math.Round(float64(c) * 100.0 / float64(matched))) }
 
+	baroSegment := ""
+	if climbM >= 1.0 || descentM >= 1.0 {
+		baroSegment = fmt.Sprintf(" | Baro: +%dm/-%dm", int(math.Round(climbM)), int(math.Round(descentM)))
+	}
+
 	return fmt.Sprintf(
-		"SaddlePod • Stab Eff: %d W/G | Sway: %.1f° avg | Jumps: %d (Max %.2fs, %.0f° whip, %.1fG) | Dropper: %dx | Smooth %d%% · Dirt %d%% · Gravel %d%% · Wash %d%% · Chunk %d%%",
-		avgEff, avgSway, jumps, maxAir, maxWhip, maxLand, drops,
+		"SaddlePod • Stab Eff: %d W/G | Sway: %.1f° avg | Jumps: %d (Max %.2fs, %.0f° whip, %.1fG) | Dropper: %dx%s | Smooth %d%% · Dirt %d%% · Gravel %d%% · Wash %d%% · Chunk %d%%",
+		avgEff, avgSway, jumps, maxAir, maxWhip, maxLand, drops, baroSegment,
 		pct(surfCounts[0]), pct(surfCounts[1]), pct(surfCounts[2]), pct(surfCounts[3]), pct(surfCounts[4]),
 	)
 }

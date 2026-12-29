@@ -21,4 +21,6 @@
               chartTitle="Dropper Pos (0-2)" dataLabel="Dropper" unitLabel="pos" fillColor="#06B6D4"/>
     <fitField id="10" displayInActivitySummary="true" sortOrder="10" precision="0"
               dataLabel="Dropper Uses" unitLabel="drops"/>
+    <fitField id="11" displayInChart="true" sortOrder="11" precision="2"
+              chartTitle="Vertical Speed" dataLabel="Vert Spd" unitLabel="m/s" fillColor="#14B8A6"/>
 </fitContributions>

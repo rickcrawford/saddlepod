@@ -18,6 +18,7 @@ class SaddlePodBleDelegate extends BluetoothLowEnergy.BleDelegate {
     public var surfaceCode as Number = 0;
     public var dropperPos as Number = 0;
     public var dropperCount as Number = 0;
+    public var vSpeedMps as Float = 0.0f;
 
     private var _device as BluetoothLowEnergy.Device?;
 
@@ -94,6 +95,9 @@ class SaddlePodBleDelegate extends BluetoothLowEnergy.BleDelegate {
             surfaceCode  = (packed >> 8) & 0xFF;
             dropperPos   = packed & 0xFF;
             dropperCount = value.decodeNumber(Lang.NUMBER_FORMAT_UINT16, { :offset => 16, :endianness => Lang.ENDIAN_LITTLE });
+            if (value.size() >= 20) {
+                vSpeedMps = value.decodeNumber(Lang.NUMBER_FORMAT_SINT16, { :offset => 18, :endianness => Lang.ENDIAN_LITTLE }) / 100.0f;
+            }
             hasData = true;
         }
     }
