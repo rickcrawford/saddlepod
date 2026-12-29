@@ -1,0 +1,302 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card & Engineering Paper Grid -->
+  <rect x="0" y="0" width="1200" height="820" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="2" y="58" width="1196" height="760" fill="url(#grid)"/>
+
+  <!-- Top Title Banner -->
+  <rect x="0" y="0" width="1200" height="58" rx="14" fill="#0f172a"/>
+  <rect x="0" y="40" width="1200" height="18" fill="#0f172a"/>
+  <text x="24" y="36" fill="#f8fafc" font-size="19" font-weight="700">SaddlePod V1 — 7-Color Split-Pack Wiring Schematic (3.3V Logic Only!)</text>
+
+  <!-- Top Wire Color Legend Pills -->
+  <g font-size="11" font-weight="700" text-anchor="middle">
+    <rect x="650" y="16" width="68" height="24" rx="5" fill="#dc2626"/><text x="684" y="32" fill="#ffffff">RED 3.3V</text>
+    <rect x="724" y="16" width="68" height="24" rx="5" fill="#1e293b" stroke="#94a3b8"/><text x="758" y="32" fill="#ffffff">BLK GND</text>
+    <rect x="798" y="16" width="70" height="24" rx="5" fill="#2563eb"/><text x="833" y="32" fill="#ffffff">BLU SDA</text>
+    <rect x="874" y="16" width="70" height="24" rx="5" fill="#eab308"/><text x="909" y="32" fill="#0f172a">YEL SCL</text>
+    <rect x="950" y="16" width="72" height="24" rx="5" fill="#16a34a"/><text x="986" y="32" fill="#ffffff">GRN IRQ</text>
+    <rect x="1028" y="16" width="76" height="24" rx="5" fill="#ea580c"/><text x="1066" y="32" fill="#ffffff">ORG BUZZ</text>
+    <rect x="1110" y="16" width="72" height="24" rx="5" fill="#ffffff" stroke="#64748b"/><text x="1146" y="32" fill="#0f172a">WHT RST</text>
+  </g>
+
+  <!-- ==================== ZONE 1: INSIDE SADDLE PACK ==================== -->
+  <rect x="20" y="74" width="612" height="412" rx="12" fill="#ffffff" fill-opacity="0.78" stroke="#475569" stroke-width="2" stroke-dasharray="8 5"/>
+  <rect x="34" y="64" width="490" height="22" rx="4" fill="#1e293b"/>
+  <text x="44" y="79" fill="#f8fafc" font-size="12" font-weight="700">ZONE 1: INSIDE SADDLE PACK (Vented Zip-Pouch + 2 Bottom Pinholes)</text>
+
+  <!-- 5V USB Power Bank -->
+  <rect x="38" y="102" width="195" height="68" rx="10" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+  <text x="135" y="130" fill="#f8fafc" font-size="13" font-weight="700" text-anchor="middle">5V USB Power Bank</text>
+  <text x="135" y="149" fill="#cbd5e1" font-size="11" text-anchor="middle">(2,500–5,000 mAh • USB Cable)</text>
+  <path d="M 135 170 L 135 204" stroke="#0f172a" stroke-width="5"/>
+  <rect x="121" y="198" width="28" height="12" rx="2" fill="#64748b"/>
+
+  <!-- ESP32-WROOM-32D DevKit -->
+  <rect x="38" y="208" width="248" height="262" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+  <rect x="64" y="220" width="124" height="54" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="126" y="244" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">ESP32-WROOM-32D</text>
+  <text x="126" y="261" fill="#cbd5e1" font-size="10" text-anchor="middle">240 MHz • NimBLE 1.4.3</text>
+
+  <!-- Onboard BOOT and EN Buttons -->
+  <rect x="50" y="292" width="56" height="36" rx="5" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="78" y="308" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">BOOT</text>
+  <text x="78" y="321" fill="#e0f2fe" font-size="9" text-anchor="middle">GPIO 0</text>
+  <text x="50" y="343" fill="#38bdf8" font-size="9.5" font-weight="600">• Click: OLED Page</text>
+  <text x="50" y="356" fill="#38bdf8" font-size="9.5" font-weight="600">• 1.5s: 3D Auto-Tare</text>
+
+  <rect x="50" y="376" width="56" height="32" rx="5" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="78" y="391" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">EN / RST</text>
+  <text x="78" y="403" fill="#cbd5e1" font-size="8.5" text-anchor="middle">Reboot/Test</text>
+
+  <!-- ESP32 Right-Side Pin Labels -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" text-anchor="end">
+    <text x="272" y="254" fill="#fca5a5">3V3</text>
+    <text x="272" y="280" fill="#cbd5e1">GND</text>
+    <text x="272" y="306" fill="#93c5fd">IO21 (SDA)</text>
+    <text x="272" y="332" fill="#fde047">IO22 (SCL)</text>
+    <text x="272" y="358" fill="#86efac">IO33 (IRQ)</text>
+    <text x="272" y="384" fill="#f8fafc">IO4 (RST)</text>
+    <text x="272" y="410" fill="#fdba74">IO25 (BUZ)</text>
+    <text x="272" y="444" fill="#f87171">5V / VIN</text>
+  </g>
+  <!-- ESP32 Pin Pads -->
+  <g stroke="#0f172a" stroke-width="1">
+    <circle cx="286" cy="250" r="5" fill="#dc2626"/>
+    <circle cx="286" cy="276" r="5" fill="#1e293b" stroke="#cbd5e1"/>
+    <circle cx="286" cy="302" r="5" fill="#2563eb"/>
+    <circle cx="286" cy="328" r="5" fill="#eab308"/>
+    <circle cx="286" cy="354" r="5" fill="#16a34a"/>
+    <circle cx="286" cy="380" r="5" fill="#ffffff"/>
+    <circle cx="286" cy="406" r="5" fill="#ea580c"/>
+    <circle cx="286" cy="440" r="5" fill="#7f1d1d"/>
+  </g>
+  <rect x="296" y="430" width="122" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="357" y="444" fill="#dc2626" font-size="10.5" font-weight="800" text-anchor="middle">✕ LEAVE 5V EMPTY!</text>
+
+  <!-- Pack Hub 4-Strip Perfboard Splice -->
+  <rect x="336" y="224" width="114" height="124" rx="8" fill="#fef9c3" stroke="#a16207" stroke-width="2"/>
+  <text x="393" y="240" fill="#713f12" font-size="10.5" font-weight="800" text-anchor="middle">PACK HUB STRIPS</text>
+  <line x1="348" y1="250" x2="438" y2="250" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+  <line x1="348" y1="276" x2="438" y2="276" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
+  <line x1="348" y1="302" x2="438" y2="302" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+  <line x1="348" y1="328" x2="438" y2="328" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Trunk Wires ESP32 -> Hub Strips -->
+  <line x1="286" y1="250" x2="348" y2="250" stroke="#dc2626" stroke-width="3.5"/>
+  <line x1="286" y1="276" x2="348" y2="276" stroke="#111827" stroke-width="3.5"/>
+  <line x1="286" y1="302" x2="348" y2="302" stroke="#2563eb" stroke-width="3.5"/>
+  <line x1="286" y1="328" x2="348" y2="328" stroke="#eab308" stroke-width="3.5"/>
+
+  <!-- MPL3115A2 Barometer (Inside Vented Pack) -->
+  <rect x="476" y="96" width="142" height="132" rx="8" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2"/>
+  <text x="547" y="116" fill="#ffffff" font-size="12.5" font-weight="800" text-anchor="middle">MPL3115A2</text>
+  <text x="547" y="131" fill="#fecaca" font-size="10" font-weight="600" text-anchor="middle">Baro Altimeter (0x60)</text>
+  <!-- Silver pressure cap with pinhole -->
+  <rect x="525" y="138" width="44" height="26" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <circle cx="547" cy="151" r="3.5" fill="#0f172a"/>
+  <text x="547" y="177" fill="#fef08a" font-size="9.5" font-weight="700" text-anchor="middle">Keep pinhole clear!</text>
+  <text x="547" y="190" fill="#fef08a" font-size="9.5" font-weight="700" text-anchor="middle">Cut I2C PU 1kΩ trace</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <text x="496" y="218">3V3</text>
+    <text x="530" y="218">GND</text>
+    <text x="564" y="218">SDA</text>
+    <text x="598" y="218">SCL</text>
+  </g>
+  <!-- Baro wires to Hub -->
+  <path d="M 496 228 L 496 250 L 438 250" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <path d="M 530 228 L 530 276 L 438 276" fill="none" stroke="#111827" stroke-width="3"/>
+  <path d="M 564 228 L 564 302 L 438 302" fill="none" stroke="#2563eb" stroke-width="3"/>
+  <path d="M 598 228 L 598 328 L 438 328" fill="none" stroke="#eab308" stroke-width="3"/>
+
+  <!-- CET12A3.5 Buzzer Inside Pack -->
+  <rect x="476" y="366" width="142" height="104" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <circle cx="584" cy="404" r="20" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="584" cy="404" r="5" fill="#475569"/>
+  <text x="520" y="388" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">CET12A3.5</text>
+  <text x="520" y="403" fill="#fdba74" font-size="10" font-weight="700" text-anchor="middle">2048Hz Buzzer</text>
+  <text x="547" y="438" fill="#cbd5e1" font-size="9.5" text-anchor="middle">1kΩ + 2N2222 (85 dB)</text>
+  <text x="547" y="452" fill="#94a3b8" font-size="9" text-anchor="middle">or 100Ω bench direct</text>
+  <!-- Buzzer wires -->
+  <line x1="286" y1="406" x2="476" y2="406" stroke="#ea580c" stroke-width="3.5"/>
+  <path d="M 416 250 L 416 376 L 476 376" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+  <path d="M 404 276 L 404 422 L 476 422" fill="none" stroke="#111827" stroke-width="2.5"/>
+
+  <!-- ==================== ZONE 2: EXTERNAL 0.66" OLED ==================== -->
+  <rect x="20" y="512" width="612" height="288" rx="12" fill="#ffffff" fill-opacity="0.82" stroke="#0284c7" stroke-width="2" stroke-dasharray="8 5"/>
+  <rect x="34" y="502" width="522" height="22" rx="4" fill="#0369a1"/>
+  <text x="44" y="517" fill="#f8fafc" font-size="12" font-weight="700">ZONE 2 (HARNESS A): EXTERNAL 0.66" OLED (10–15 cm Lead Outside Pack)</text>
+
+  <!-- Splash & Twisting Notes Box -->
+  <rect x="38" y="544" width="204" height="236" rx="8" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.5"/>
+  <text x="50" y="568" fill="#0c4a6e" font-size="12" font-weight="800">External Lead Checklist:</text>
+  <text x="50" y="590" fill="#0f172a" font-size="11">1. Twist BLUE + BLACK</text>
+  <text x="50" y="608" fill="#0f172a" font-size="11">2. Twist YELLOW + RED</text>
+  <text x="50" y="626" fill="#0f172a" font-size="11">3. Exit zipper with a</text>
+  <text x="64" y="642" fill="#0369a1" font-size="11" font-weight="700">downward drip loop</text>
+  <text x="50" y="662" fill="#0f172a" font-size="11">4. Clear heat-shrink sleeve</text>
+  <text x="64" y="678" fill="#0f172a" font-size="11">over OLED PCB</text>
+  <text x="50" y="704" fill="#be123c" font-size="11" font-weight="700">⚠ Front-View Pin Check:</text>
+  <text x="50" y="721" fill="#be123c" font-size="10.5">• RED -&gt; 3V3 (bottom-left)</text>
+  <text x="50" y="737" fill="#be123c" font-size="10.5">• Leave 5V (bottom-right)</text>
+  <text x="60" y="752" fill="#be123c" font-size="10.5" font-weight="700">completely disconnected!</text>
+
+  <!-- Wemos 0.66" OLED Shield (Front View) -->
+  <rect x="284" y="540" width="244" height="244" rx="10" fill="#1e3a8a" stroke="#172554" stroke-width="2.5"/>
+  <text x="406" y="560" fill="#ffffff" font-size="12.5" font-weight="800" text-anchor="middle">Wemos 0.66" OLED (0x3C)</text>
+  <text x="406" y="574" fill="#93c5fd" font-size="10" font-weight="600" text-anchor="middle">FRONT VIEW (Glass Facing You)</text>
+
+  <!-- 64x48 OLED Active Screen Window -->
+  <rect x="348" y="592" width="116" height="114" rx="4" fill="#020617" stroke="#64748b" stroke-width="2"/>
+  <rect x="352" y="596" width="108" height="17" fill="#38bdf8"/>
+  <g xml:space="preserve" style="white-space: pre;" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">
+    <text x="370" y="609" fill="#020617">1:LIVE BT*</text>
+    <text x="370" y="627" fill="#38bdf8">SWY  12.4d</text>
+    <text x="370" y="644" fill="#38bdf8">LRC  0.18G</text>
+    <text x="370" y="661" fill="#38bdf8">VSP +0.65m</text>
+    <text x="370" y="678" fill="#38bdf8">DRP:UP   0</text>
+    <text x="370" y="695" fill="#38bdf8">DIRT  J  0</text>
+  </g>
+
+  <!-- OLED Left 8-Pin Header (RST .. 3V3) -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">
+    <circle cx="298" cy="596" r="4.5" fill="#ffffff" stroke="#0f172a"/><text x="308" y="600" fill="#f8fafc">RST</text>
+    <circle cx="298" cy="619" r="4" fill="#64748b"/><text x="308" y="623" fill="#93c5fd">A0</text>
+    <circle cx="298" cy="642" r="4" fill="#64748b"/><text x="308" y="646" fill="#93c5fd">D0</text>
+    <circle cx="298" cy="665" r="4" fill="#64748b"/><text x="308" y="669" fill="#93c5fd">D5</text>
+    <circle cx="298" cy="688" r="4" fill="#64748b"/><text x="308" y="692" fill="#93c5fd">D6</text>
+    <circle cx="298" cy="711" r="4" fill="#64748b"/><text x="308" y="715" fill="#93c5fd">D7</text>
+    <circle cx="298" cy="734" r="4" fill="#64748b"/><text x="308" y="738" fill="#93c5fd">D8</text>
+    <circle cx="298" cy="757" r="5" fill="#dc2626" stroke="#ffffff"/><text x="308" y="761" fill="#fca5a5">3V3</text>
+  </g>
+
+  <!-- OLED Right 8-Pin Header (TX .. 5V) -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" text-anchor="end">
+    <circle cx="514" cy="596" r="4" fill="#64748b"/><text x="504" y="600" fill="#93c5fd">TX</text>
+    <circle cx="514" cy="619" r="4" fill="#64748b"/><text x="504" y="623" fill="#93c5fd">RX</text>
+    <circle cx="514" cy="642" r="5" fill="#eab308" stroke="#0f172a"/><text x="504" y="646" fill="#fde047">D1 (SCL)</text>
+    <circle cx="514" cy="665" r="5" fill="#2563eb" stroke="#ffffff"/><text x="504" y="669" fill="#bfdbfe">D2 (SDA)</text>
+    <circle cx="514" cy="688" r="4" fill="#64748b"/><text x="504" y="692" fill="#93c5fd">D3</text>
+    <circle cx="514" cy="711" r="4" fill="#64748b"/><text x="504" y="715" fill="#93c5fd">D4</text>
+    <circle cx="514" cy="734" r="5" fill="#111827" stroke="#ffffff"/><text x="504" y="738" fill="#f8fafc">G (GND)</text>
+    <circle cx="514" cy="757" r="5" fill="#7f1d1d" stroke="#fca5a5"/><text x="504" y="761" fill="#fca5a5">5V ✕</text>
+  </g>
+  <text x="536" y="761" fill="#dc2626" font-size="10.5" font-weight="800">✕ EMPTY!</text>
+
+  <!-- Harness A Wires (Hub/ESP32 -> External OLED) -->
+  <!-- WHITE optional RST from GPIO 4 -->
+  <path d="M 286 380 L 312 380 L 312 494 L 258 494 L 258 596 L 298 596" fill="none" stroke="#475569" stroke-width="4.5" stroke-dasharray="6 4"/>
+  <path d="M 286 380 L 312 380 L 312 494 L 258 494 L 258 596 L 298 596" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <!-- RED 3V3 -> OLED 3V3 -->
+  <path d="M 426 250 L 426 498 L 270 498 L 270 757 L 298 757" fill="none" stroke="#dc2626" stroke-width="3.5"/>
+  <!-- YELLOW SCL -> OLED D1 -->
+  <path d="M 456 328 L 456 496 L 564 496 L 564 642 L 514 642" fill="none" stroke="#eab308" stroke-width="3.5"/>
+  <!-- BLUE SDA -> OLED D2 -->
+  <path d="M 446 302 L 446 490 L 580 490 L 580 665 L 514 665" fill="none" stroke="#2563eb" stroke-width="3.5"/>
+  <!-- BLACK GND -> OLED G -->
+  <path d="M 436 276 L 436 484 L 596 484 L 596 734 L 514 734" fill="none" stroke="#111827" stroke-width="3.5"/>
+
+  <!-- ==================== ZONE 3: REMOTE SENSOR SLED ==================== -->
+  <rect x="656" y="74" width="524" height="726" rx="12" fill="#ffffff" fill-opacity="0.82" stroke="#16a34a" stroke-width="2" stroke-dasharray="8 5"/>
+  <rect x="670" y="64" width="496" height="22" rx="4" fill="#15803d"/>
+  <text x="680" y="79" fill="#f8fafc" font-size="12" font-weight="700">ZONE 3 (HARNESS B): RIGID SENSOR SLED (15–30 cm 5-Wire Twisted Cable)</text>
+
+  <!-- Rigid Perfboard Sled Outline -->
+  <rect x="742" y="106" width="418" height="672" rx="12" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+  <text x="951" y="128" fill="#713f12" font-size="13" font-weight="800" text-anchor="middle">RIGID CO-ALIGNED PERFBOARD SLED</text>
+  <text x="951" y="145" fill="#854d0e" font-size="11" font-weight="600" text-anchor="middle">Mount both boards together — +X and +Y arrows MUST be parallel!</text>
+
+  <!-- Big Bike Forward Co-Alignment Indicator -->
+  <rect x="770" y="156" width="362" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <line x1="792" y1="174" x2="935" y2="174" stroke="#0284c7" stroke-width="3" marker-end="url(#arrowCyan)"/>
+  <text x="1035" y="179" fill="#0369a1" font-size="12.5" font-weight="800" text-anchor="middle">+X  BIKE FORWARD</text>
+
+  <!-- Board 1: MMA8452Q Accelerometer (0x1D) -->
+  <rect x="786" y="210" width="330" height="222" rx="10" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2.5"/>
+  <text x="965" y="236" fill="#ffffff" font-size="15" font-weight="800" text-anchor="middle">SparkFun MMA8452Q</text>
+  <text x="965" y="254" fill="#fecaca" font-size="11.5" font-weight="700" text-anchor="middle">SEN-12756 • Accelerometer • I2C 0x1D</text>
+
+  <!-- Silkscreen +X / +Y Axes on MMA8452Q -->
+  <g stroke="#fef08a" stroke-width="2.5" fill="none">
+    <line x1="990" y1="340" x2="1055" y2="340"/>
+    <polyline points="1047,334 1056,340 1047,346"/>
+    <line x1="990" y1="340" x2="990" y2="288"/>
+    <polyline points="984,296 990,287 996,296"/>
+  </g>
+  <text x="1065" y="344" fill="#fef08a" font-size="12" font-weight="800">+X</text>
+  <text x="984" y="281" fill="#fef08a" font-size="12" font-weight="800">+Y</text>
+  <text x="1022" y="370" fill="#fecaca" font-size="10.5" text-anchor="middle">Leave SA0 open (0x1D)</text>
+
+  <!-- MMA8452Q Left Pads -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#ffffff">
+    <circle cx="802" cy="264" r="5" fill="#dc2626" stroke="#ffffff"/><text x="816" y="268">3.3V</text>
+    <circle cx="802" cy="294" r="5" fill="#111827" stroke="#ffffff"/><text x="816" y="298">GND</text>
+    <circle cx="802" cy="324" r="5" fill="#2563eb" stroke="#ffffff"/><text x="816" y="328">SDA</text>
+    <circle cx="802" cy="354" r="5" fill="#eab308" stroke="#0f172a"/><text x="816" y="358">SCL</text>
+    <circle cx="802" cy="384" r="5" fill="#16a34a" stroke="#ffffff"/><text x="816" y="388">I1 (Wake IRQ)</text>
+    <circle cx="802" cy="412" r="4" fill="#7f1d1d" stroke="#fca5a5"/><text x="816" y="416" fill="#fca5a5">I2 (empty)</text>
+  </g>
+
+  <!-- Board 2: ITG-3200 Gyroscope (0x69) -->
+  <rect x="786" y="468" width="330" height="268" rx="10" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2.5"/>
+  <text x="965" y="494" fill="#ffffff" font-size="15" font-weight="800" text-anchor="middle">SparkFun ITG-3200</text>
+  <text x="965" y="512" fill="#fecaca" font-size="11.5" font-weight="700" text-anchor="middle">SEN-11977 • Tri-Axis Gyro • I2C 0x69</text>
+
+  <!-- Silkscreen +X / +Y Axes on ITG-3200 (Parallel to MMA8452Q!) -->
+  <g stroke="#fef08a" stroke-width="2.5" fill="none">
+    <line x1="990" y1="600" x2="1055" y2="600"/>
+    <polyline points="1047,594 1056,600 1047,606"/>
+    <line x1="990" y1="600" x2="990" y2="548"/>
+    <polyline points="984,556 990,547 996,556"/>
+  </g>
+  <text x="1065" y="604" fill="#fef08a" font-size="12" font-weight="800">+X</text>
+  <text x="984" y="541" fill="#fef08a" font-size="12" font-weight="800">+Y</text>
+
+  <!-- Required Jumper Callout Box on ITG-3200 -->
+  <rect x="920" y="630" width="184" height="88" rx="6" fill="#7f1d1d" stroke="#fde047" stroke-width="1.5"/>
+  <text x="1012" y="649" fill="#fde047" font-size="10.5" font-weight="800" text-anchor="middle">MANDATORY BRIDGES:</text>
+  <text x="1012" y="667" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle">1. RED: VDD + VIO -&gt; 3.3V</text>
+  <text x="1012" y="684" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle">2. BLK: GND + CLK -&gt; GND</text>
+  <text x="1012" y="703" fill="#fecaca" font-size="9.5" text-anchor="middle">(Missing VIO/CLK = 0x00 fault)</text>
+
+  <!-- ITG-3200 Left Pads -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" fill="#ffffff">
+    <circle cx="802" cy="526" r="5" fill="#dc2626" stroke="#ffffff"/><text x="816" y="530">VDD (3.3V)</text>
+    <circle cx="802" cy="556" r="5" fill="#dc2626" stroke="#fde047" stroke-width="2"/><text x="816" y="560" fill="#fef08a">VIO (3.3V!)</text>
+    <circle cx="802" cy="586" r="5" fill="#111827" stroke="#ffffff"/><text x="816" y="590">GND</text>
+    <circle cx="802" cy="616" r="5" fill="#111827" stroke="#fde047" stroke-width="2"/><text x="816" y="620" fill="#fef08a">CLK (GND!)</text>
+    <circle cx="802" cy="648" r="5" fill="#2563eb" stroke="#ffffff"/><text x="816" y="652">SDA</text>
+    <circle cx="802" cy="678" r="5" fill="#eab308" stroke="#0f172a"/><text x="816" y="682">SCL</text>
+    <circle cx="802" cy="708" r="4" fill="#7f1d1d" stroke="#fca5a5"/><text x="816" y="712" fill="#fca5a5">INT (empty)</text>
+  </g>
+
+  <!-- Harness B 5-Wire Routing (Pack Hub / ESP32 -> Sensor Sled) -->
+  <!-- RED: Hub 250 -> Sled rail x=676 -> MMA8452Q 264 -> ITG-3200 VDD 526 + VIO 556 -->
+  <path d="M 438 250 L 676 250 L 676 556 L 802 556" fill="none" stroke="#dc2626" stroke-width="3.5"/>
+  <line x1="676" y1="264" x2="802" y2="264" stroke="#dc2626" stroke-width="3.5"/>
+  <line x1="676" y1="526" x2="802" y2="526" stroke="#dc2626" stroke-width="3.5"/>
+
+  <!-- BLACK: Hub 276 -> Sled rail x=690 -> MMA8452Q 294 -> ITG-3200 GND 586 + CLK 616 -->
+  <path d="M 438 276 L 690 276 L 690 616 L 802 616" fill="none" stroke="#111827" stroke-width="3.5"/>
+  <line x1="690" y1="294" x2="802" y2="294" stroke="#111827" stroke-width="3.5"/>
+  <line x1="690" y1="586" x2="802" y2="586" stroke="#111827" stroke-width="3.5"/>
+
+  <!-- BLUE: Hub 302 -> Sled rail x=704 -> MMA8452Q 324 -> ITG-3200 SDA 648 -->
+  <path d="M 438 302 L 704 302 L 704 648 L 802 648" fill="none" stroke="#2563eb" stroke-width="3.5"/>
+  <line x1="704" y1="324" x2="802" y2="324" stroke="#2563eb" stroke-width="3.5"/>
+
+  <!-- YELLOW: Hub 328 -> Sled rail x=718 -> MMA8452Q 354 -> ITG-3200 SCL 678 -->
+  <path d="M 438 328 L 718 328 L 718 678 L 802 678" fill="none" stroke="#eab308" stroke-width="3.5"/>
+  <line x1="718" y1="354" x2="802" y2="354" stroke="#eab308" stroke-width="3.5"/>
+
+  <!-- GREEN: ESP32 IO33 (354) -> Sled x=730 -> MMA8452Q I1 (384) -->
+  <path d="M 286 354 L 730 354 L 730 384 L 802 384" fill="none" stroke="#16a34a" stroke-width="3.5"/>
+</svg>

@@ -8,17 +8,23 @@ Repository guidance and architectural invariants for AI coding agents working on
 
 ```text
 saddlepod/
+├── FUTURE.md                                     # Multi-sensor fusion (Power/Cad/HRM/GPS) & low-BOM V2.1/V3+ R&D
+├── GTM.md                                        # V3 EVT->PVT, FCC/BLE/ANT+/UL 4200A certs, COGS & ORB launch plan
 ├── docs/
-│   ├── PROTOCOL.md                   # Single source of truth: BLE UUIDs, 20B live packet, commands & 24B flash struct
-│   ├── V1_ESP32_BUILD_GUIDE.md       # Step-by-step V1 ESP32 3-sensor wiring, flashing, bench test & bag tare guide
-│   └── HARDWARE_ROADMAP_AND_BOM.md   # V1 pinout & saddle-bag checklist -> V2 USB-C -> V3 CR2032 BOM
+│   ├── PROTOCOL.md                           # Single source of truth: BLE UUIDs, 20B live packet, commands, 24B flash & 4Hz ANT+ pages
+│   ├── V1_ESP32_BUILD_GUIDE.md               # Step-by-step V1 7-color wiring, macOS CLI flashing, OLED & BOOT button guide
+│   ├── HARDWARE_ROADMAP_AND_BOM.md           # V1 pinout -> V2 Custom CR2032 2-button PCB -> V3 nRF54L15 cost/power BOM
+│   ├── TELEMETRY_INTEGRATIONS_AND_OVERLAYS.md # State diagram, metrics math, Garmin/Strava/App integration & video HUD overlays
+│   └── images/                               # Cutaway, 7-color V1 wiring, OLED gallery, V2 CR2032 PCB, ride charts & video HUD SVGs
 ├── firmware/
 │   ├── v1-esp32-prototype/
-│   │   └── SaddlePodV1/SaddlePodV1.ino  # Classic ESP32 200 Hz IMU + 1 Hz Baro DSP, 3D auto-tare, keepalive, LittleFS, NimBLE
-│   └── v2-v3-zephyr/                 # Nordic nRF Connect SDK (Zephyr v2.9.0) + Garmin sdk-ant (nRF52840 / nRF54L15)
+│   │   └── SaddlePodV1/SaddlePodV1.ino  # Classic ESP32 200 Hz IMU + 1 Hz Baro DSP, BOOT button, 0.66" OLED, 3D tare, LittleFS
+│   └── v2-v3-zephyr/                 # Nordic nRF Connect SDK (Zephyr v2.9.0) + Garmin sdk-ant (CR2032 Shake-to-Wake BLE + ANT+)
 │       ├── west.yml
-│       ├── prj.conf                  # V2 USB-C LiPo prototype config (BLE + ANT+ MPSL + MCUboot)
-│       └── prj_v3_cr2032.conf        # V3 CR2032 zero-USB overlay (no UART/USB/logs)
+│       ├── prj.conf                  # V2 Custom CR2032 PCB config (MDBT50Q-1MV2 + 8MHz SPI + 2 buttons + LED + BLE/ANT+)
+│       ├── prj_bench_rtt.conf        # Optional Segger RTT bench logging overlay via Tag-Connect TC2030 SWD
+│       ├── prj_v3_cr2032.conf        # V3 High-Volume nRF54L15 CR2032 coin-pod overlay (zero buttons/LED/USB)
+│       └── boards/v2_custom_cr2032.overlay # Devicetree pin map for V2 custom 2-layer CR2032 PCB
 ├── garmin-connectiq/                 # Monkey C SimpleDataField (20B BLE -> live field + 12 FIT developer fields)
 │   ├── manifest.xml                  # Targets edge840, edge850, edge1050, fenix847mm (minApiLevel 3.1.0)
 │   ├── resources/fitContributions/fitContributions.xml
@@ -78,14 +84,14 @@ saddlepod/
 - **Partition Table:** Requires an Arduino partition scheme with a SPIFFS/LittleFS data partition (e.g., `Default 4MB with spiffs`) so `LittleFS.begin(true)` can store `/ride.bin` (`~86.4 KB/hr`).
 - **Single-Client BLE Advertising Behavior:** NimBLE stops advertising while a central is connected. Remind users in docs/UI flows to disconnect `web-debugger` after taring so Garmin head units can discover `SaddlePod`.
 
-### V2 & V3 Zephyr Firmware (`firmware/v2-v3-zephyr/`)
-- **Strictly Headless (Zero Screen):** V2 and V3 have **no OLED/LCD display** (`CONFIG_DISPLAY` must never be enabled). Only V1 optionally supports a bench-debug I2C OLED.
-- Targets **nRF Connect SDK `v2.9.0`** + Garmin **`sdk-ant`** (`nRF52840` / `nRF54L15`) using Nordic `MPSL` for concurrent BLE + ANT+.
-- Requires an external **`32.768 kHz ±50 ppm`** crystal (`CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y`, `CONFIG_CLOCK_CONTROL_NRF_K32SRC_50PPM=y`) for ANT+ timeslot sync.
-- **V2 & V3 Sensor Pair (6-Axis IMU + Nano-Power Barometer):**
-  - **V2 (USB-C LiPo Thumb-Pod):** Compact Nordic Sense board (e.g., `Seeed XIAO nRF52840 Sense` with onboard `LSM6DS3TR-C` + Bosch `BMP581` / ST `LPS22DF` breakout, or `nRF54L15` + `LSM6DSOX` + `BMP581`).
-  - **V3 (CR2032 ~24 mm Coin Pod):** ST **`LSM6DSOX`** (`8 MHz` 4-wire SPI `CS_IMU`, `208 Hz` accel into 9 KB FIFO + `INT1` freefall gyro gating, `~180 µA` ride draw) + Bosch **`BMP581`** (`8 MHz` shared SPI `CS_BARO`, `1.3 µA` @ `1 Hz` / `0.5 µA` standby, `~7 cm` altitude noise; or ST `LPS22DF` @ `1.7 µA`) breathing through the shared IP67 ePTFE piezo vent membrane.
-- V3 CR2032 builds (`prj_v3_cr2032.conf`) must keep `SERIAL`, `CONSOLE`, `USB_DEVICE_STACK`, `DISPLAY`, and `LOG` disabled (`=n`) and preserve the 8-second `MCUboot` battery-insert BLE SMP DFU rescue window.
+### V2 & V3 Zephyr Coin-Cell Firmware (`firmware/v2-v3-zephyr/`)
+- **Strictly Headless & Strictly 4-Wire `8 MHz` SPI (`CR2032` on Both V2 and V3):** V2 and V3 have **no OLED/LCD display** (`CONFIG_DISPLAY=n`) and **no I2C pull-up leakage** (`CONFIG_I2C=n`). Only V1 optionally supports the `0.66"` I2C debug OLED.
+- Targets **nRF Connect SDK `v2.9.0`** + Garmin **`sdk-ant`** (`nRF52840` `MDBT50Q-1MV2` on V2; `nRF54L15` on V3) using Nordic `MPSL` for concurrent BLE (`1 Hz`, `45s` `100 ms` Fast-Pair on wake) + ANT+ (`4 Hz` 8-byte pages, `docs/PROTOCOL.md` Section 4).
+- **Clock Invariant (`ANT+`):** Requires an external **`32.768 kHz ±20 ppm` (`<= 50 ppm`)** crystal (`CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y`, `CONFIG_CLOCK_CONTROL_NRF_K32SRC_50PPM=y`) on `XL1`/`XL2` for Garmin `sdk-ant` TDMA sync and internal `0.3 µA` RTC (`MDBT50Q-1MV2` integrates the `32 MHz` crystal only, NOT the `32.768 kHz` crystal). Never add a separate external I2C RTC chip.
+- **SRAM-Style Hardware Shake-to-Wake & Sensor Pair:**
+  - **V2 (Custom 2-Layer CR2032 PCB with 2 Sealed Buttons + Momentary Bi-Color LED):** Raytac `MDBT50Q-1MV2` (`nRF52840`) + ST **`LSM6DSO`** (`LGA-14L`, `8 MHz` SPI `CS0`, `INT1` Shake-to-Wake from `System OFF` + Freefall gyro gating) + ST **`LPS22DF`** (`1.7 µA`, cost-optimized) or Bosch **`BMP581`** (`1.3 µA`, `CS1`) + `4 kHz` resonant-inductor piezo + `2 × 100 µF` X5R CR2032 ESR buffer + zero-cost `Tag-Connect TC2030-CTX-NL` SWD/RTT pogo pads.
+  - **V3 (CR2032 ~`24.5 mm` Production Coin Pod):** Drops the 2 buttons & LED, migrating to **`nRF54L15`** (`~215 µA` active ride / `~8.2 µA` Shake-to-Wake standby) inside a quarter-turn IP67 housing with shared ePTFE piezo/baro membrane and 8-second battery-insert `MCUboot` BLE SMP DFU rescue window.
+- Coin-cell builds (`prj.conf` and `prj_v3_cr2032.conf`) must keep `SERIAL`, `CONSOLE`, `USB_DEVICE_STACK`, `I2C`, `DISPLAY`, and `LOG` disabled (`=n`) by default; use `-DOVERLAY_CONFIG=prj_bench_rtt.conf` only for tethered SWD RTT bench sessions.
 
 ---
 
@@ -128,8 +134,10 @@ monkeyc -d edge840 -f garmin-connectiq/monkey.jungle -o garmin-connectiq/bin/Sad
 ### V2 / V3 Zephyr (`firmware/v2-v3-zephyr/`)
 Requires Nordic nRF Connect SDK (`west`):
 ```bash
-# V2 USB-C prototype:
-west build -b nrf52840dk/nrf52840
-# V3 CR2032 zero-USB overlay:
+# V2 Custom CR2032 2-button PCB (production coin-cell power):
+west build -b nrf52840dk/nrf52840 -- -DDTC_OVERLAY_FILE=boards/v2_custom_cr2032.overlay
+# V2 Custom CR2032 PCB with tethered Segger RTT bench logging:
+west build -b nrf52840dk/nrf52840 -- -DDTC_OVERLAY_FILE=boards/v2_custom_cr2032.overlay -DOVERLAY_CONFIG=prj_bench_rtt.conf
+# V3 CR2032 high-volume nRF54L15 coin pod:
 west build -b nrf54l15dk/nrf54l15/cpuapp -- -DOVERLAY_CONFIG=prj_v3_cr2032.conf
 ```

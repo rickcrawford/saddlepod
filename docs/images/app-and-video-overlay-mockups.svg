@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <!-- Outer Card -->
+  <rect x="0" y="0" width="1200" height="560" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+  <text x="28" y="36" fill="#f8fafc" font-size="19" font-weight="800">Standalone Companion App Views &amp; Action-Cam Video Telemetry HUD Overlay</text>
+  <text x="28" y="56" fill="#94a3b8" font-size="12.5">Left: iOS/Android BLE + ANT+ Companion App (Live Fit Bullseye &amp; Post-Ride Summary) • Right: GoPro / DJI / Insta360 16:9 Video Overlay</text>
+
+  <!-- ==================== PHONE 1: LIVE STABILITY BULLSEYE ==================== -->
+  <g transform="translate(26, 76)">
+    <rect x="0" y="0" width="214" height="456" rx="26" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+    <rect x="10" y="14" width="194" height="428" rx="18" fill="#020617"/>
+    <!-- Status Header -->
+    <text x="22" y="38" fill="#4ade80" font-size="10" font-weight="800">● SaddlePod-4821</text>
+    <text x="192" y="38" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="end">CR2032 94%</text>
+    <text x="107" y="62" fill="#f8fafc" font-size="13" font-weight="800" text-anchor="middle">LIVE SADDLE BULLSEYE</text>
+
+    <!-- 2D Roll vs Fore-Aft Lurch Bullseye -->
+    <circle cx="107" cy="148" r="68" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+    <circle cx="107" cy="148" r="44" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <circle cx="107" cy="148" r="22" fill="#064e3b" fill-opacity="0.45" stroke="#10b981" stroke-width="1.5"/>
+    <line x1="39" y1="148" x2="175" y2="148" stroke="#334155" stroke-width="1"/>
+    <line x1="107" y1="80" x2="107" y2="216" stroke="#334155" stroke-width="1"/>
+    <!-- Live Rider CoM Dot -->
+    <circle cx="115" cy="141" r="7" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+    <text x="107" y="232" fill="#94a3b8" font-size="9.5" text-anchor="middle">Sway: 3.6° (L/R) • Lurch: 0.08 G</text>
+
+    <!-- Big Stability Efficiency Card -->
+    <rect x="20" y="246" width="174" height="74" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+    <text x="107" y="266" fill="#a7f3d0" font-size="10" font-weight="700" text-anchor="middle">STABILITY EFFICIENCY</text>
+    <text x="107" y="297" fill="#ffffff" font-size="26" font-weight="800" text-anchor="middle">242 <tspan font-size="13" fill="#6ee7b7">W/G</tspan></text>
+    <text x="107" y="313" fill="#4ade80" font-size="9.5" font-weight="700" text-anchor="middle">285 W Power • 1.18x Penalty</text>
+
+    <!-- Quick Action Buttons -->
+    <rect x="20" y="332" width="174" height="36" rx="8" fill="#0284c7"/>
+    <text x="107" y="354" fill="#ffffff" font-size="11.5" font-weight="800" text-anchor="middle">3D Auto-Tare Saddle</text>
+
+    <rect x="20" y="378" width="174" height="48" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="107" y="398" fill="#fbbf24" font-size="11" font-weight="800" text-anchor="middle">Cafe Proximity Alarm: ON</text>
+    <text x="107" y="414" fill="#94a3b8" font-size="9.5" text-anchor="middle">Auto-arms 3m after walk-away</text>
+  </g>
+
+  <!-- ==================== PHONE 2: POST-RIDE MTB & SURFACE SUMMARY ==================== -->
+  <g transform="translate(254, 76)">
+    <rect x="0" y="0" width="214" height="456" rx="26" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+    <rect x="10" y="14" width="194" height="428" rx="18" fill="#020617"/>
+    <text x="107" y="40" fill="#c084fc" font-size="11" font-weight="800" text-anchor="middle">POST-RIDE BLACKBOX SYNC</text>
+    <text x="107" y="60" fill="#f8fafc" font-size="13" font-weight="800" text-anchor="middle">Tiger Mtn • Predator</text>
+
+    <!-- Surface Breakdown Stacked Bar -->
+    <rect x="20" y="74" width="174" height="84" rx="10" fill="#0f172a" stroke="#334155"/>
+    <text x="30" y="92" fill="#cbd5e1" font-size="10" font-weight="700">SURFACE MIX (1h 48m)</text>
+    <rect x="30" y="102" width="60" height="14" rx="2" fill="#0ea5e9"/>
+    <rect x="92" y="102" width="38" height="14" fill="#ef4444"/>
+    <rect x="132" y="102" width="28" height="14" fill="#eab308"/>
+    <rect x="162" y="102" width="22" height="14" rx="2" fill="#64748b"/>
+    <text x="30" y="132" fill="#38bdf8" font-size="9.5" font-weight="700">39% Dirt</text>
+    <text x="105" y="132" fill="#f87171" font-size="9.5" font-weight="700">24% Rock</text>
+    <text x="30" y="147" fill="#fbbf24" font-size="9.5" font-weight="700">19% Washbd</text>
+    <text x="105" y="147" fill="#94a3b8" font-size="9.5" font-weight="700">18% Smooth</text>
+
+    <!-- Jump Deck -->
+    <rect x="20" y="168" width="174" height="106" rx="10" fill="#2e1065" stroke="#a855f7"/>
+    <text x="30" y="188" fill="#e9d5ff" font-size="10.5" font-weight="800">JUMP &amp; WHIP HIGHLIGHTS (9)</text>
+    <text x="30" y="210" fill="#ffffff" font-size="12" font-weight="800">#1 Best Air:  710 ms</text>
+    <text x="30" y="229" fill="#c084fc" font-size="11.5" font-weight="700">Max Whip:     38.0°</text>
+    <text x="30" y="248" fill="#fca5a5" font-size="11.5" font-weight="700">Peak Landing: 3.65 G</text>
+    <text x="30" y="264" fill="#a7f3d0" font-size="9.5">Total Hang Time: 4.38 s</text>
+
+    <!-- Dropper & Baro Card -->
+    <rect x="20" y="284" width="174" height="86" rx="10" fill="#0f172a" stroke="#334155"/>
+    <text x="30" y="303" fill="#38bdf8" font-size="10.5" font-weight="800">DROPPER &amp; BARO ALTIMETRY</text>
+    <text x="30" y="323" fill="#f8fafc" font-size="11" font-weight="700">Actuations: 28 drops</text>
+    <text x="30" y="341" fill="#cbd5e1" font-size="10.5">Slammed Time: 41m (38%)</text>
+    <text x="30" y="358" fill="#4ade80" font-size="10.5">Baro: +842 m / -845 m</text>
+
+    <!-- Export Video CSV Button -->
+    <rect x="20" y="382" width="174" height="44" rx="8" fill="#7c3aed"/>
+    <text x="107" y="402" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">Export Video Overlay CSV</text>
+    <text x="107" y="417" fill="#e9d5ff" font-size="9" text-anchor="middle">GoPro • DJI • Insta360 • Strava</text>
+  </g>
+
+  <!-- ==================== RIGHT: 16:9 ACTION-CAM VIDEO OVERLAY HUD ==================== -->
+  <g transform="translate(490, 76)">
+    <!-- 16:9 Frame (684 x 385) + Caption Footer -->
+    <rect x="0" y="0" width="684" height="396" rx="14" fill="#090d16" stroke="#475569" stroke-width="2.5"/>
+
+    <!-- Stylized POV MTB Trail & Pine Silhouette Scene -->
+    <rect x="6" y="6" width="672" height="384" rx="10" fill="#0c192c"/>
+    <!-- Sky / Horizon Mountains -->
+    <polygon points="6,230 130,135 250,195 390,115 530,188 678,128 678,390 6,390" fill="#13233a"/>
+    <!-- Pine Silhouettes -->
+    <polygon points="48,95 22,225 74,225" fill="#091525"/>
+    <polygon points="92,120 70,235 114,235" fill="#091525"/>
+    <polygon points="602,100 574,235 630,235" fill="#091525"/>
+    <polygon points="646,125 622,245 670,245" fill="#091525"/>
+    <!-- Dirt Jump Lip & Landing Perspective -->
+    <polygon points="205,390 295,246 389,246 479,390" fill="#3f2e21" stroke="#64748b" stroke-opacity="0.35"/>
+    <polygon points="278,295 304,246 380,246 406,295" fill="#573f2d"/>
+    <!-- MTB Handlebar POV Silhouette at Bottom -->
+    <path d="M 155 376 Q 342 336 529 376" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="342" cy="356" r="16" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+
+    <!-- HUD WIDGET 1 (Top-Left): Surface Class & Trail Chatter Bar -->
+    <rect x="22" y="22" width="212" height="68" rx="8" fill="#020617" fill-opacity="0.78" stroke="#ef4444" stroke-width="1.8"/>
+    <text x="34" y="42" fill="#fca5a5" font-size="10" font-weight="800">TRAIL SURFACE</text>
+    <text x="34" y="61" fill="#ffffff" font-size="15" font-weight="800">ROCK / CHUNK</text>
+    <rect x="34" y="70" width="140" height="8" rx="4" fill="#1e293b"/>
+    <rect x="34" y="70" width="112" height="8" rx="4" fill="#ef4444"/>
+    <text x="182" y="78" fill="#f87171" font-size="10" font-weight="800">0.94G</text>
+
+    <!-- HUD WIDGET 2 (Top-Right): Baro Vertical Speed & Dropper Indicator -->
+    <rect x="454" y="22" width="208" height="68" rx="8" fill="#020617" fill-opacity="0.78" stroke="#38bdf8" stroke-width="1.8"/>
+    <text x="468" y="42" fill="#7dd3fc" font-size="10" font-weight="800">DROPPER POST • BARO</text>
+    <text x="468" y="61" fill="#c084fc" font-size="14.5" font-weight="800">SLAMMED (14x)</text>
+    <text x="468" y="79" fill="#38bdf8" font-size="12" font-weight="700">V-SPD: -3.4 m/s (DSC)</text>
+
+    <!-- HUD WIDGET 3 (Bottom-Left): Radial Landing G & Whip Arc Gauge -->
+    <rect x="22" y="264" width="168" height="110" rx="10" fill="#020617" fill-opacity="0.82" stroke="#c084fc" stroke-width="1.8"/>
+    <path d="M 48 344 A 56 56 0 0 1 160 344" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 48 344 A 56 56 0 0 1 144 302" fill="none" stroke="#e879f9" stroke-width="10" stroke-linecap="round"/>
+    <text x="104" y="334" fill="#ffffff" font-size="20" font-weight="800" text-anchor="middle">3.15 G</text>
+    <text x="104" y="352" fill="#e9d5ff" font-size="10" font-weight="700" text-anchor="middle">PEAK LANDING G</text>
+    <text x="104" y="366" fill="#38bdf8" font-size="10" font-weight="700" text-anchor="middle">ROLL -6.4°</text>
+
+    <!-- HUD WIDGET 4 (Bottom-Center): Jump Airtime & Whip Banner -->
+    <rect x="206" y="294" width="272" height="80" rx="10" fill="#020617" fill-opacity="0.85" stroke="#fbbf24" stroke-width="2"/>
+    <text x="342" y="315" fill="#fde047" font-size="11" font-weight="800" text-anchor="middle">★ JUMP #5 AIRBORNE SEND ★</text>
+    <text x="276" y="346" fill="#ffffff" font-size="23" font-weight="800" text-anchor="middle">0.71 s</text>
+    <text x="412" y="346" fill="#fbbf24" font-size="23" font-weight="800" text-anchor="middle">38.0°</text>
+    <text x="276" y="364" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle">HANG TIME</text>
+    <text x="412" y="364" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle">WHIP YAW</text>
+
+    <!-- HUD WIDGET 5 (Bottom-Right): Stability Efficiency & Power -->
+    <rect x="494" y="284" width="168" height="90" rx="10" fill="#020617" fill-opacity="0.82" stroke="#10b981" stroke-width="1.8"/>
+    <text x="578" y="305" fill="#6ee7b7" font-size="10" font-weight="800" text-anchor="middle">STABILITY EFF</text>
+    <text x="578" y="334" fill="#ffffff" font-size="22" font-weight="800" text-anchor="middle">238 <tspan font-size="12" fill="#4ade80">W/G</tspan></text>
+    <text x="578" y="354" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle">PWR: 310 W</text>
+    <text x="578" y="368" fill="#94a3b8" font-size="9.5" text-anchor="middle">Lurch 0.06G • Sway 2.8°</text>
+
+    <!-- Sync Caption Below Video Frame -->
+    <rect x="0" y="408" width="684" height="48" rx="8" fill="#1e293b" stroke="#334155"/>
+    <text x="342" y="428" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="middle">Action-Camera Video Sync: UTC Timestamp Join (GoPro GPMF / DJI SRT) OR Peak Landing-G Frame Clapper</text>
+    <text x="342" y="445" fill="#94a3b8" font-size="10.5" text-anchor="middle">Works directly with Telemetry Overlay, DashWare, Remotion, or FFmpeg via /ride.bin -&gt; CSV exporter</text>
+  </g>
+</svg>

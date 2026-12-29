@@ -48,3 +48,56 @@ Stored sequentially in `/ride.bin` (`~86.4 KB/hour` at 1 Hz):
 
 * Bytes `0..3`: `uint32 unixSec` (UTC Unix timestamp if synced, or seconds since boot for cross-correlation fallback).
 * Bytes `4..23`: Exact 20-byte telemetry payload defined in Section 1.
+
+---
+
+## 4. V2 & V3 Concurrent ANT+ Broadcast Profile (`4 Hz`, 8-Byte Pages)
+
+V2 (`nRF52840` `MDBT50Q-1MV2`) and V3 (`nRF54L15`) run Nordic `MPSL` + Garmin `sdk-ant` to broadcast **ANT+ concurrently alongside the 20-byte 1 Hz BLE GATT stream** (`~35–42 µA` combined BLE + ANT+ average radio draw on a `CR2032`). Because ANT+ is broadcast-based, multiple receivers (e.g., an Edge head unit on the bars and a Fenix watch on the wrist) can listen simultaneously without BLE single-peripheral pairing contention.
+
+### Channel Parameters
+
+| Parameter | Value | Notes |
+| :--- | :--- | :--- |
+| **Channel Type** | Master TX (`0x10`) | Broadcast mode (`0 dBm` default TX power) |
+| **RF Frequency** | Channel `57` (`2457 MHz`) | Standard ANT+ RF frequency |
+| **Channel Period** | `8192` counts (`4.00 Hz` / `250 ms`) | Multiplexes 3 telemetry pages + standard ANT+ common battery/mfg pages |
+| **Device Type** | `0x7B` (`123`, Custom Motion Pod) | Configurable secondary mode for closed head units (standard Cycling Dynamics) |
+| **Device Number** | Lower 16 bits of Nordic `FICR` `DEVICEID` | Non-zero deterministic per-pod hardware ID |
+
+### 8-Byte ANT+ Data Page Schedule (All Multi-Byte Fields Little-Endian)
+
+#### Page `0x10` — Biomechanics, Surface & Dropper (`2 Hz`: slots `0 ms` & `500 ms`)
+
+| Byte | Type | Field | Encoding / Notes |
+| :--- | :--- | :--- | :--- |
+| `0` | `uint8` | `pageNum` | `0x10` |
+| `1` | `uint8` | `packedState` | Bits `0..1`: `dropper` (`0`=Up, `1`=Mid, `2`=Down)<br>Bits `2..4`: `surface` (`0`=Smooth..`4`=Rock)<br>Bit `5`: `hasSavedTare` (`1`=tared)<br>Bit `6`: `gyroAwake` (`1`=freefall gyro active)<br>Bit `7`: `eventFlag` (toggles on V2 `BTN2` marker press) |
+| `2..3` | `int16` | `sway10` | `deg * 10` (matches BLE bytes `0..1`) |
+| `4..5` | `int16` | `lurch100` | `G * 100` (matches BLE bytes `2..3`) |
+| `6..7` | `int16` | `chatter100` | `G * 100` (matches BLE bytes `4..5`) |
+
+#### Page `0x11` — MTB Jump Airtime, Whip & Landing Peak (`1 Hz`: slot `250 ms`, latched 4s on new jump)
+
+| Byte | Type | Field | Encoding / Notes |
+| :--- | :--- | :--- | :--- |
+| `0` | `uint8` | `pageNum` | `0x11` |
+| `1` | `uint8` | `jumpSeq` | Rolling 8-bit jump event counter (`totalJumps & 0xFF`) |
+| `2..3` | `uint16` | `airMs` | Latched hang time in `ms` (held for 16 ANT messages / 4s so RF loss cannot miss a jump) |
+| `4..5` | `uint16` | `whipDeg10` | Latched peak mid-air yaw in `deg * 10` |
+| `6` | `uint8` | `landG20` | Peak 3D landing G scaled by `20` (`0.05 G/LSB`, `0..12.75 G`) |
+| `7` | `uint8` | `dropSeq` | Rolling 8-bit dropper drop counter (`dropperDrops & 0xFF`) |
+
+#### Page `0x12` — Barometric Vertical Speed, Session Totals & V2 Button Markers (`1 Hz`: slot `750 ms`)
+
+| Byte | Type | Field | Encoding / Notes |
+| :--- | :--- | :--- | :--- |
+| `0` | `uint8` | `pageNum` | `0x12` |
+| `1` | `uint8` | `markerCount` | Cumulative V2 `BTN2` field-debug event markers (`0` on buttonless V3) |
+| `2..3` | `int16` | `vSpeedCmps` | Low-pass barometric vertical speed in `cm/s` (matches BLE bytes `18..19`) |
+| `4..5` | `uint16` | `totalJumps` | 16-bit cumulative session jump counter |
+| `6..7` | `uint16` | `dropperDrops` | 16-bit cumulative session dropper actuation counter |
+
+#### Standard ANT+ Common Pages & Head-Unit Tare Command
+* **Interleaved every 64th message (`16s`):** Standard ANT+ Common **Page `0x50`** (Manufacturer's Info), **Page `0x51`** (Product/Firmware Revision), and **Page `0x52` (Battery Status)** reporting loaded `CR2032` voltage (`1/256 V` resolution via internal `SAADC VDD`) and `Good / Ok / Low / Critical` flags so Garmin/Karoo/Wahoo natively alert on low coin-cell battery.
+* **Inbound Command Page `0x49` (`Acknowledge Data` from Head Unit):** Command `0x03` triggers the exact same **3D Auto-Tare** (`0.5s` upright sample + triple piezo chirp) over ANT+ as BLE opcode `0x03` and V2's `BTN1` `1.5s` hold.
