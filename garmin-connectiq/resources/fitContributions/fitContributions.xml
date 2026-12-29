@@ -1,0 +1,24 @@
+<fitContributions>
+    <fitField id="0" displayInChart="true" sortOrder="0" precision="1"
+              chartTitle="Saddle Sway" dataLabel="Sway" unitLabel="deg" fillColor="#F59E0B"/>
+    <fitField id="1" displayInChart="true" sortOrder="1" precision="2"
+              chartTitle="Pedal Lurch" dataLabel="Lurch" unitLabel="G" fillColor="#10B981"/>
+    <fitField id="2" displayInChart="true" sortOrder="2" precision="0"
+              chartTitle="Stability Efficiency" dataLabel="Stab Eff" unitLabel="W/G" fillColor="#3B82F6"/>
+    <fitField id="3" displayInChart="true" sortOrder="3" precision="2"
+              chartTitle="Trail Chatter" dataLabel="Chatter" unitLabel="G" fillColor="#8B5CF6"/>
+    <fitField id="4" displayInChart="true" sortOrder="4" precision="2"
+              chartTitle="Air Time" dataLabel="Air Time" unitLabel="s" fillColor="#EF4444"/>
+    <fitField id="5" displayInChart="true" sortOrder="5" precision="1"
+              chartTitle="Whip Angle" dataLabel="Whip" unitLabel="deg" fillColor="#EC4899"/>
+    <fitField id="6" displayInChart="true" sortOrder="6" precision="2"
+              chartTitle="Landing Impact" dataLabel="Landing" unitLabel="G" fillColor="#DC2626"/>
+    <fitField id="7" displayInActivitySummary="true" sortOrder="7" precision="0"
+              dataLabel="Total Jumps" unitLabel="jumps"/>
+    <fitField id="8" displayInChart="true" sortOrder="8" precision="0"
+              chartTitle="Trail Surface (0-4)" dataLabel="Surface" unitLabel="cls" fillColor="#64748B"/>
+    <fitField id="9" displayInChart="true" sortOrder="9" precision="0"
+              chartTitle="Dropper Pos (0-2)" dataLabel="Dropper" unitLabel="pos" fillColor="#06B6D4"/>
+    <fitField id="10" displayInActivitySummary="true" sortOrder="10" precision="0"
+              dataLabel="Dropper Uses" unitLabel="drops"/>
+</fitContributions>

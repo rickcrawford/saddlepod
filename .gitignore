@@ -1,0 +1,22 @@
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Go backend
+backend-go/saddlepod-server
+backend-go/*.db
+
+# Garmin Connect IQ build artifacts & keys
+garmin-connectiq/bin/
+garmin-connectiq/*.prg
+garmin-connectiq/*.iq
+*.der
+developer_key*
+
+# Zephyr / nRF Connect SDK
+firmware/v2-v3-zephyr/build/
+firmware/v2-v3-zephyr/.west/
+
+# Arduino build cache
+firmware/v1-esp32-prototype/build/

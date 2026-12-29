@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application entry="SaddlePodApp" id="a8c4e110-7d3b-4c9e-9a2f-1b5e8d40c901"
+                    launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.1.0"
+                    name="@Strings.AppName" type="datafield" version="1.1.0">
+        <iq:products>
+            <iq:product id="edge840"/>
+            <iq:product id="edge850"/>
+            <iq:product id="edge1050"/>
+            <iq:product id="fenix847mm"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="BluetoothLowEnergy"/>
+            <iq:uses-permission id="FitContributor"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+    </iq:application>
+</iq:manifest>

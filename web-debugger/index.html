@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>saddlepod // ble saddle-bag console</title>
+  <style>
+    :root { --bg: #0a0a0a; --fg: #fafafa; --muted: #888; --border: #262626; }
+    * { box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    body { background: var(--bg); color: var(--fg); margin: 0; padding: 32px; max-width: 900px; margin-inline: auto; }
+    h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 4px; }
+    p.sub { color: var(--muted); font-size: 13px; margin: 0 0 24px; }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    button { background: var(--fg); color: var(--bg); border: 1px solid var(--fg); padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: transparent; color: var(--fg); border-color: var(--border); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .card { border: 1px solid var(--border); padding: 14px; }
+    .label { color: var(--muted); font-size: 11px; text-transform: uppercase; margin-bottom: 6px; }
+    .val { font-size: 22px; font-weight: 600; }
+    pre { border: 1px solid var(--border); padding: 14px; font-size: 12px; height: 220px; overflow-y: auto; color: #d4d4d4; margin: 0; }
+  </style>
+</head>
+<body>
+  <h1>saddlepod // ble saddle-bag console</h1>
+  <p class="sub">18B live telemetry, 3D saddle-bag auto-tare, USB power-bank keepalive toggle & LittleFS /ride.bin extractor</p>
+
+  <div class="bar">
+    <button id="btnConnect">Connect SaddlePod</button>
+    <button id="btnTare" class="secondary" disabled>Tare Bag Angle (0.5s)</button>
+    <button id="btnKeepalive" class="secondary" disabled>Toggle USB Keepalive</button>
+    <button id="btnSync" class="secondary" disabled>Sync UTC Clock</button>
+    <button id="btnDump" class="secondary" disabled>Dump /ride.bin</button>
+    <button id="btnClear" class="secondary" disabled>Clear Flash Log</button>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="label">Saddle Sway</div><div class="val" id="vSway">--</div></div>
+    <div class="card"><div class="label">Pedal Lurch</div><div class="val" id="vLurch">--</div></div>
+    <div class="card"><div class="label">Trail Chatter</div><div class="val" id="vChat">--</div></div>
+    <div class="card"><div class="label">Surface Class</div><div class="val" id="vSurf">--</div></div>
+    <div class="card"><div class="label">Dropper State</div><div class="val" id="vDrop">--</div></div>
+    <div class="card"><div class="label">Last Jump / Total</div><div class="val" id="vJump">--</div></div>
+  </div>
+
+  <pre id="log">[ready] open in Chrome / Bluefy and click Connect SaddlePod...
+</pre>
+
+  <script>
+    const SVC_UUID  = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    const CTRL_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+    const TX_UUID   = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+    const SURF = ['SMOOTH', 'DIRT', 'GRAVEL', 'WASHBOARD', 'ROCK'];
+    const DROP = ['UP', 'MID', 'DOWN'];
+
+    let ctrlChar = null, dumping = false, dumpChunks = [];
+    const logEl = document.getElementById('log');
+    const log = (msg) => { logEl.textContent += msg + '\n'; logEl.scrollTop = logEl.scrollHeight; };
+
+    async function syncClock() {
+      if (!ctrlChar) return;
+      const buf = new ArrayBuffer(4);
+      const now = Math.floor(Date.now() / 1000);
+      new DataView(buf).setUint32(0, now, true);
+      await ctrlChar.writeValue(buf);
+      log(`[sync] anchored pod clock to UTC ${now}`);
+    }
+
+    function onNotify(event) {
+      const dv = event.target.value;
+      if (dumping) {
+        if (dv.byteLength === 4 && dv.getUint8(0) === 0x45 && dv.getUint8(1) === 0x4f && dv.getUint8(2) === 0x46) {
+          dumping = false;
+          const total = dumpChunks.reduce((a, b) => a + b.byteLength, 0);
+          const merged = new Uint8Array(total);
+          let off = 0;
+          for (const c of dumpChunks) { merged.set(c, off); off += c.byteLength; }
+          const blob = new Blob([merged], { type: 'application/octet-stream' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `saddlepod_${Date.now()}.bin`;
+          a.click();
+          log(`[dump] downloaded ${total} bytes (${Math.floor(total / 22)} 1Hz records)`);
+          dumpChunks = [];
+          return;
+        }
+        dumpChunks.push(new Uint8Array(dv.buffer.slice(dv.byteOffset, dv.byteOffset + dv.byteLength)));
+        return;
+      }
+
+      if (dv.byteLength === 18) {
+        const sway  = (dv.getInt16(0, true) / 10).toFixed(1);
+        const lurch = (dv.getInt16(2, true) / 100).toFixed(2);
+        const chat  = (dv.getInt16(4, true) / 100).toFixed(2);
+        const air   = (dv.getUint16(6, true) / 1000).toFixed(2);
+        const whip  = (dv.getUint16(8, true) / 10).toFixed(0);
+        const jumps = dv.getUint16(12, true);
+        const pack  = dv.getUint16(14, true);
+        const surf  = SURF[(pack >> 8) & 0xff] || 'UNK';
+        const drop  = DROP[pack & 0xff] || 'UP';
+        const drops = dv.getUint16(16, true);
+
+        document.getElementById('vSway').textContent  = `${sway}°`;
+        document.getElementById('vLurch').textContent = `${lurch} G`;
+        document.getElementById('vChat').textContent  = `${chat} G`;
+        document.getElementById('vSurf').textContent  = surf;
+        document.getElementById('vDrop').textContent  = `${drop} (${drops}x)`;
+        if (Number(air) > 0) {
+          document.getElementById('vJump').textContent = `${air}s / ${whip}° (#${jumps})`;
+          log(`[jump] air=${air}s whip=${whip}deg total=${jumps}`);
+        } else if (document.getElementById('vJump').textContent === '--') {
+          document.getElementById('vJump').textContent = `0 (#${jumps})`;
+        }
+      }
+    }
+
+    document.getElementById('btnConnect').onclick = async () => {
+      try {
+        const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC_UUID] }] });
+        const srv = await dev.gatt.connect();
+        const svc = await srv.getPrimaryService(SVC_UUID);
+        ctrlChar  = await svc.getCharacteristic(CTRL_UUID);
+        const tx  = await svc.getCharacteristic(TX_UUID);
+        await tx.startNotifications();
+        tx.addEventListener('characteristicvaluechanged', onNotify);
+
+        ['btnTare', 'btnKeepalive', 'btnSync', 'btnDump', 'btnClear'].forEach(id => document.getElementById(id).disabled = false);
+        log(`[ble] connected to ${dev.name || 'SaddlePod'}`);
+        await syncClock();
+      } catch (e) {
+        log(`[err] ${e.message}`);
+      }
+    };
+
+    document.getElementById('btnTare').onclick = async () => {
+      log('[tare] hold bike upright & still for 0.5s (listen for triple chirp)...');
+      await ctrlChar.writeValue(Uint8Array.of(0x03));
+    };
+    document.getElementById('btnKeepalive').onclick = async () => {
+      await ctrlChar.writeValue(Uint8Array.of(0x04));
+      log('[cfg] toggled parked alarm power mode (1 chirp = USB Keepalive 80MHz, 2 chirps = EXT0 Deep Sleep)');
+    };
+    document.getElementById('btnSync').onclick = syncClock;
+    document.getElementById('btnDump').onclick = async () => {
+      dumpChunks = [];
+      dumping = true;
+      log('[dump] requesting /ride.bin bulk stream...');
+      await ctrlChar.writeValue(Uint8Array.of(0x01));
+    };
+    document.getElementById('btnClear').onclick = async () => {
+      await ctrlChar.writeValue(Uint8Array.of(0x02));
+      log('[clear] wiped /ride.bin on ESP32');
+    };
+  </script>
+</body>
+</html>
