@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaddlePod // Realtime Indoor Trainer Telemetry</title>
+  <!--__STATIC_SNAPSHOT__-->
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #10141d;
+      --panel-alt: #151b27;
+      --border: #222b3d;
+      --fg: #f3f6fc;
+      --muted: #8b97b0;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --cyan: #06b6d4;
+      --violet: #8b5cf6;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.4;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .brand .sub {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--fg);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.live {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 1.6s infinite;
+    }
+    .dot.sim {
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulse 1.6s infinite;
+    }
+    .dot.wait {
+      background: var(--amber);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+    button, a.btn {
+      background: var(--panel-alt);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button:hover:not(:disabled), a.btn:hover {
+      border-color: #425375;
+      background: #1c2434;
+    }
+    button.primary {
+      background: #13392c;
+      border-color: #1f6f52;
+      color: #a7f3d0;
+    }
+    button.primary:hover:not(:disabled) {
+      background: #184a39;
+    }
+    button.accent {
+      background: #17284a;
+      border-color: #294c8a;
+      color: #bfdbfe;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    input[type="text"], input[type="number"] {
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+    input[type="text"] { width: 175px; }
+    input[type="number"] { width: 82px; }
+
+    .status-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #0c1018;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .kpi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+    .tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .tag.good { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .tag.warn { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .tag.stand { background: rgba(139,92,246,0.2); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.4); }
+    .tag.info { background: rgba(59,130,246,0.16); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35); }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 980px) {
+      .viz-grid { grid-template-columns: 1fr; }
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .section-note {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .win-btns {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .win-btns button {
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+    .win-btns button.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      border-radius: 6px;
+      background: #0b0e15;
+      border: 1px solid #1a2232;
+    }
+    #bullseyeCanvas { height: 310px; }
+    .chart-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chart-box { position: relative; }
+    .chart-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .ts-canvas { height: 118px; }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 1040px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+    td.num, th.num { text-align: right; }
+    tr.active-lap td { background: rgba(59, 130, 246, 0.08); }
+    .delta-good { color: #6ee7b7; font-weight: 600; }
+    .delta-bad { color: #fca5a5; font-weight: 600; }
+
+    .findings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .finding-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0c1018;
+    }
+    .finding-item.good { border-left: 3px solid var(--green); }
+    .finding-item.warn { border-left: 3px solid var(--amber); }
+    .finding-item.info { border-left: 3px solid var(--blue); }
+    .finding-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .finding-detail {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .posture-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #1a2230;
+      margin: 8px 0 6px;
+    }
+    .pb-seated { background: var(--green); }
+    .pb-hiprock { background: var(--amber); }
+    .pb-stand { background: var(--violet); }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div>
+          <h1>SaddlePod <span style="color:var(--muted);font-weight:400;">// Indoor Trainer Realtime Evaluator</span></h1>
+          <div class="sub">macOS CoreBluetooth 20B 1 Hz Motion Stream &bull; Pelvic Stability Bullseye &bull; A/B Bike-Fit Lap Analyzer</div>
+        </div>
+      </div>
+      <div class="badges">
+        <div class="pill"><span class="dot wait" id="bleDot"></span><span id="bleBadgeText">Connecting...</span></div>
+        <div class="pill" id="pwrPill">Power: --</div>
+        <div class="pill" id="hrPill">HR: --</div>
+        <div class="pill mono" id="clockPill">00:00 (0 samples)</div>
+      </div>
+    </header>
+
+    <div class="toolbar" id="liveToolbar">
+      <div class="ctrl-group">
+        <button id="btnTare" class="primary" title="Send 0x03 to zero 3D saddle-bag angle & gyro (hold bike upright 0.5s)">3D Auto-Tare (0.5s)</button>
+      </div>
+      <div class="divider"></div>
+      <div class="ctrl-group">
+        <input type="text" id="inpLapLabel" placeholder="New setup label (e.g. Saddle -5mm)" />
+        <button id="btnNewLap" class="accent">+ Start Setup Lap</button>
+      </div>
+      <div class="divider"></div>
+      <div class="ctrl-group">
+        <input type="number" id="inpWatts" min="0" max="2000" step="5" placeholder="ERG W" class="mono" />
+        <button id="btnSetWatts" title="Override with fixed ERG target watts when Zwift holds trainer BLE">Set ERG W</button>
+        <button id="btnClearWatts" title="Clear manual watts override">Auto</button>
+      </div>
+      <div class="divider"></div>
+      <div class="ctrl-group">
+        <button id="btnSync" title="Anchor V1 pod clock to Mac UTC epoch">Sync UTC</button>
+        <button id="btnDump" title="Stream /ride.bin from V1 LittleFS flash over BLE (0x01)">Dump /ride.bin</button>
+        <button id="btnKeepalive" title="Toggle 80MHz USB power-bank keepalive vs EXT0 deep sleep (0x04)">USB Keepalive</button>
+        <a class="btn" href="/api/export.csv" id="btnExportCsv">Download CSV</a>
+      </div>
+    </div>
+
+    <div class="status-banner">
+      <span id="statusMsg" class="mono">Waiting for telemetry stream...</span>
+      <span id="lapIndicator" class="mono">Active: Lap 1 (Baseline)</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-head">
+          <span>Stability Efficiency</span>
+          <span class="tag info mono" id="kPenaltyTag">1.000x</span>
+        </div>
+        <div class="kpi-val mono" id="kStabEff">-- <span style="font-size:14px;color:var(--muted);">W/G</span></div>
+        <div class="kpi-sub mono" id="kStabSub">Session avg: -- | Waste: +0.0%</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-head">
+          <span>Saddle Sway (1s Roll)</span>
+          <span class="tag good" id="kPostureTag">SEATED</span>
+        </div>
+        <div class="kpi-val mono" id="kSway">--°</div>
+        <div class="kpi-sub mono" id="kSwaySub">Seated avg: --° | P90: --°</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-head">
+          <span>Fore-Aft Pedal Lurch</span>
+          <span class="tag good" id="kLurchTag">SMOOTH</span>
+        </div>
+        <div class="kpi-val mono" id="kLurch">-- <span style="font-size:14px;color:var(--muted);">G</span></div>
+        <div class="kpi-sub mono" id="kLurchSub">Session avg: -- G | P90: -- G</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-head">
+          <span>Power / Cadence / HR</span>
+          <span class="tag info" id="kPwrSrcTag">BLE</span>
+        </div>
+        <div class="kpi-val mono" id="kPower">-- <span style="font-size:14px;color:var(--muted);">W</span></div>
+        <div class="kpi-sub mono" id="kCadHrSub">Cadence: -- rpm | HR: -- bpm</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-head">
+          <span>Frame Chatter &amp; State</span>
+          <span class="tag info mono" id="kSurfTag">SMOOTH</span>
+        </div>
+        <div class="kpi-val mono" id="kChatter">-- <span style="font-size:14px;color:var(--muted);">G</span></div>
+        <div class="kpi-sub mono" id="kStateSub">Dropper: UP (0x) | VSpd: +0.00 m/s</div>
+      </div>
+    </div>
+
+    <div class="viz-grid">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">2D Pelvic Stability Target</div>
+            <div class="section-note">X: Lateral Sway (°) vs Y: Fore-Aft Lurch (G) &bull; Last 45s trail</div>
+          </div>
+        </div>
+        <canvas id="bullseyeCanvas"></canvas>
+        <div style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+            <span>Session Posture Distribution</span>
+            <span class="mono" id="postureSummaryTxt">100% seated</span>
+          </div>
+          <div class="posture-bar">
+            <div class="pb-seated" id="barSeated" style="width:100%"></div>
+            <div class="pb-hiprock" id="barHipRock" style="width:0%"></div>
+            <div class="pb-stand" id="barStand" style="width:0%"></div>
+          </div>
+          <div class="legend-row">
+            <span><i class="swatch" style="background:var(--green)"></i>Locked (&lt;6°): <strong class="mono" id="pctLocked">0%</strong></span>
+            <span><i class="swatch" style="background:var(--amber)"></i>Hip-Rock (6–11°): <strong class="mono" id="pctHipRock">0%</strong></span>
+            <span><i class="swatch" style="background:var(--violet)"></i>Standing (&ge;11°): <strong class="mono" id="pctStand">0%</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Realtime Telemetry Streams</div>
+            <div class="section-note">Auto-updating 1 Hz feed &bull; Violet bands = auto-tagged standing &bull; Dashed lines = Setup Laps</div>
+          </div>
+          <div class="win-btns">
+            <button data-win="60">60s</button>
+            <button data-win="300" class="active">5m</button>
+            <button data-win="0">All</button>
+          </div>
+        </div>
+
+        <div class="chart-stack">
+          <div class="chart-box">
+            <div class="chart-label">
+              <span><strong style="color:#38bdf8;">Saddle Sway (°)</strong> &mdash; dashed thresholds at 6° (Hip-Rock) &amp; 11° (Standing)</span>
+              <span class="mono" id="lblChartSway">--</span>
+            </div>
+            <canvas id="chartSway" class="ts-canvas"></canvas>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-label">
+              <span><strong style="color:#f59e0b;">Fore-Aft Lurch (G)</strong> &amp; <strong style="color:#94a3b8;">Vertical Chatter (G)</strong></span>
+              <span class="mono" id="lblChartLurch">--</span>
+            </div>
+            <canvas id="chartLurch" class="ts-canvas"></canvas>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-label">
+              <span><strong style="color:#10b981;">Stability Efficiency (W/G)</strong> &amp; <strong style="color:#a78bfa;">Trainer Power (W)</strong> <span style="color:var(--muted)">(or Motion Penalty when no power)</span></span>
+              <span class="mono" id="lblChartEff">--</span>
+            </div>
+            <canvas id="chartEff" class="ts-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Live Per-Lap / A-B Bike-Fit Comparison</div>
+            <div class="section-note">Tag a new Setup Lap whenever you change saddle height, rocker PSI, cadence, or ERG power</div>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Lap</th>
+                <th>Setup / Interval</th>
+                <th class="num">Dur</th>
+                <th class="num">Seated Sway</th>
+                <th class="num">Lurch</th>
+                <th class="num">Penalty (&Delta; Lap 1)</th>
+                <th class="num">Stab Eff</th>
+                <th class="num">Power / Cad</th>
+                <th class="num">Hip-Rock%</th>
+              </tr>
+            </thead>
+            <tbody id="lapTableBody">
+              <tr><td colspan="9" style="color:var(--muted);text-align:center;padding:18px;">Waiting for 1 Hz samples...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="standingSection" style="margin-top:14px;display:none;">
+          <div class="section-title" style="margin-bottom:6px;font-size:12px;color:#c4b5fd;">Auto-Tagged Out-of-Saddle Intervals (0 GPS Speed)</div>
+          <div id="standingBadges" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Live Indoor Trainer Diagnostics &amp; Drift</div>
+            <div class="section-note" id="driftSubtitle">1st vs 2nd half core decoupling activates after 12s seated</div>
+          </div>
+        </div>
+        <div class="findings-list" id="findingsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STATIC_SNAP = window.__SADDLEPOD_STATIC_SNAPSHOT__ || null;
+
+      const state = {
+        status: {},
+        samples: [],
+        evaluation: null,
+        windowSec: 300,
+        sseConnected: false,
+        lastUpdateMs: 0,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function fmtDur(sec) {
+        const s = Math.max(0, Math.round(sec || 0));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        const h = Math.floor(m / 60);
+        if (h > 0) {
+          return `${h}:${String(m % 60).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+        }
+        return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      async function postApi(path, payload = {}) {
+        try {
+          const res = await fetch(path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok || data.ok === false) {
+            $('statusMsg').textContent = `[error] ${data.error || res.statusText}`;
+            return;
+          }
+          if (data.status) state.status = { ...state.status, ...data.status };
+          if (data.evaluation) state.evaluation = data.evaluation;
+          if (data.message) $('statusMsg').textContent = data.message;
+          renderAll();
+        } catch (err) {
+          $('statusMsg').textContent = `[network] ${err.message}`;
+        }
+      }
+
+      function applyFullSnapshot(snap) {
+        if (!snap) return;
+        state.samples = Array.isArray(snap.samples) ? snap.samples : [];
+        state.evaluation = snap.evaluation || null;
+        const copy = { ...snap };
+        delete copy.samples;
+        delete copy.evaluation;
+        state.status = copy;
+        state.lastUpdateMs = Date.now();
+        renderAll();
+      }
+
+      function setupCanvas(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(100, Math.floor(rect.width));
+        const h = Math.max(60, Math.floor(rect.height));
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function renderHeaderAndKpis() {
+        const st = state.status || {};
+        const ev = state.evaluation || {};
+        const latest = state.samples.length ? state.samples[state.samples.length - 1] : null;
+
+        const dot = $('bleDot');
+        const badge = $('bleBadgeText');
+        dot.className = 'dot';
+        if (STATIC_SNAP) {
+          badge.textContent = `OFFLINE REPORT: ${st.pod_name || 'Session'}`;
+        } else if (st.mode === 'simulate' && st.pod_connected) {
+          dot.classList.add('sim');
+          badge.textContent = st.pod_name || 'SIMULATED V1 POD';
+        } else if (st.mode === 'replay') {
+          badge.textContent = `REPLAY: ${st.session_name || 'Session'}`;
+        } else if (st.pod_connected) {
+          dot.classList.add('live');
+          badge.textContent = `BLE LIVE: ${st.pod_name || 'SaddlePod'}`;
+        } else {
+          dot.classList.add('wait');
+          badge.textContent = state.sseConnected ? 'SCANNING BLE FOR SADDLEPOD...' : 'RECONNECTING...';
+        }
+
+        if (st.manual_watts != null) {
+          $('pwrPill').textContent = `Power: ${Math.round(st.manual_watts)}W (Manual ERG)`;
+          $('kPwrSrcTag').textContent = 'ERG MANUAL';
+        } else if (st.power_connected) {
+          $('pwrPill').textContent = `Power: ${st.power_name || 'Connected'}`;
+          $('kPwrSrcTag').textContent = 'BLE LIVE';
+        } else {
+          $('pwrPill').textContent = 'Power: None (set ERG W optional)';
+          $('kPwrSrcTag').textContent = 'NO PWR';
+        }
+
+        $('hrPill').textContent = st.hr_connected ? `HR: ${st.hr_name || 'Connected'}` : 'HR: --';
+        const durS = ev.duration_s || (latest ? latest.elapsed_s : 0);
+        $('clockPill').textContent = `${fmtDur(durS)} (${state.samples.length} samples)`;
+
+        if (st.last_event) $('statusMsg').textContent = st.last_event;
+        $('lapIndicator').textContent = `Active: Lap ${st.current_lap || 1} (${st.current_label || 'Baseline'})`;
+
+        if (!latest) return;
+
+        // 1. Stability Efficiency & Penalty
+        $('kPenaltyTag').textContent = `${latest.penalty.toFixed(3)}x`;
+        if (latest.stab_eff != null) {
+          $('kStabEff').innerHTML = `${Math.round(latest.stab_eff)} <span style="font-size:14px;color:var(--muted);">W/G</span>`;
+        } else {
+          $('kStabEff').innerHTML = `-- <span style="font-size:14px;color:var(--muted);">W/G</span>`;
+        }
+        const avgEffTxt = ev.stab_eff_mean != null ? `${Math.round(ev.stab_eff_mean)} W/G` : 'set ERG W';
+        $('kStabSub').textContent = `Avg: ${avgEffTxt} | Waste: +${(ev.wasted_motion_pct || 0).toFixed(1)}%`;
+
+        // 2. Saddle Sway & Posture
+        $('kSway').textContent = `${latest.sway_deg.toFixed(1)}°`;
+        const pTag = $('kPostureTag');
+        pTag.textContent = latest.posture.replace('_', ' ');
+        pTag.className = 'tag ' + (latest.posture === 'STANDING' ? 'stand' : (latest.posture === 'HIP_ROCK' ? 'warn' : 'good'));
+        $('kSwaySub').textContent = `Seated avg: ${(ev.seated_sway_mean || 0).toFixed(1)}° | P90: ${(ev.sway_p90 || 0).toFixed(1)}°`;
+
+        // 3. Pedal Lurch
+        $('kLurch').innerHTML = `${latest.lurch_g.toFixed(2)} <span style="font-size:14px;color:var(--muted);">G</span>`;
+        const lTag = $('kLurchTag');
+        if (latest.lurch_g <= 0.10) {
+          lTag.textContent = 'SMOOTH';
+          lTag.className = 'tag good';
+        } else if (latest.lurch_g >= 0.16) {
+          lTag.textContent = 'SURGING';
+          lTag.className = 'tag warn';
+        } else {
+          lTag.textContent = 'MODERATE';
+          lTag.className = 'tag info';
+        }
+        $('kLurchSub').textContent = `Avg: ${(ev.lurch_mean || 0).toFixed(2)} G | P90: ${(ev.lurch_p90 || 0).toFixed(2)} G`;
+
+        // 4. Power / Cadence / HR
+        const wTxt = latest.watts != null ? Math.round(latest.watts) : '--';
+        $('kPower').innerHTML = `${wTxt} <span style="font-size:14px;color:var(--muted);">W</span>`;
+        const cadTxt = latest.cadence_rpm != null ? `${Math.round(latest.cadence_rpm)} rpm` : '-- rpm';
+        const hrTxt = latest.heart_rate_bpm != null ? `${latest.heart_rate_bpm} bpm` : '-- bpm';
+        $('kCadHrSub').textContent = `Cad: ${cadTxt} | HR: ${hrTxt}`;
+
+        // 5. Chatter & Surface / Dropper / VSpd
+        $('kChatter').innerHTML = `${latest.chatter_g.toFixed(2)} <span style="font-size:14px;color:var(--muted);">G</span>`;
+        $('kSurfTag').textContent = latest.surface_name || 'SMOOTH';
+        const vSign = latest.vspeed_mps >= 0 ? '+' : '';
+        $('kStateSub').textContent = `Dropper: ${latest.dropper_name} (${latest.dropper_drops}x) | VSpd: ${vSign}${latest.vspeed_mps.toFixed(2)} m/s`;
+
+        // Posture Distribution bar
+        const pLock = ev.locked_seated_pct || 0;
+        const pHip = ev.hip_rock_pct || 0;
+        const pStd = ev.standing_pct || 0;
+        $('barSeated').style.width = `${pLock}%`;
+        $('barHipRock').style.width = `${pHip}%`;
+        $('barStand').style.width = `${pStd}%`;
+        $('pctLocked').textContent = `${pLock.toFixed(0)}%`;
+        $('pctHipRock').textContent = `${pHip.toFixed(0)}%`;
+        $('pctStand').textContent = `${pStd.toFixed(0)}%`;
+        $('postureSummaryTxt').textContent = `${(pLock + pHip).toFixed(0)}% seated / ${pStd.toFixed(0)}% standing`;
+      }
+
+      function renderBullseye() {
+        const canvas = $('bullseyeCanvas');
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 44, padR = 16, padT = 16, padB = 34;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+        const maxX = 20.0;   // Sway degrees (0..20)
+        const maxY = 0.34;   // Fore-aft Lurch G (0..0.34)
+
+        const xOf = (sway) => padL + Math.min(1, Math.max(0, sway / maxX)) * pw;
+        const yOf = (lurch) => padT + ph - Math.min(1, Math.max(0, lurch / maxY)) * ph;
+
+        // Shaded biomechanical stability zones
+        // Standing zone (Sway >= 11 deg)
+        ctx.fillStyle = 'rgba(139, 92, 246, 0.08)';
+        ctx.fillRect(xOf(11), padT, xOf(maxX) - xOf(11), ph);
+
+        // Hip-rock warning zone (6..11 deg)
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.07)';
+        ctx.fillRect(xOf(6), padT, xOf(11) - xOf(6), ph);
+
+        // Locked-in green target box (Sway < 6 deg & Lurch < 0.10 G)
+        const gx0 = xOf(0), gx1 = xOf(6), gy0 = yOf(0.10), gy1 = yOf(0);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.13)';
+        ctx.fillRect(gx0, gy0, gx1 - gx0, gy1 - gy0);
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(gx0, gy0, gx1 - gx0, gy1 - gy0);
+
+        // Threshold lines
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
+        ctx.beginPath();
+        ctx.moveTo(xOf(6), padT); ctx.lineTo(xOf(6), padT + ph);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(139, 92, 246, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(xOf(11), padT); ctx.lineTo(xOf(11), padT + ph);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Grid & axes
+        ctx.strokeStyle = '#1e2738';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#7e8ba3';
+        ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+
+        for (const xt of [0, 3, 6, 11, 15, 20]) {
+          const x = xOf(xt);
+          ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+          ctx.fillText(`${xt}°`, x - 8, padT + ph + 14);
+        }
+        for (const yt of [0, 0.10, 0.20, 0.30]) {
+          const y = yOf(yt);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+          ctx.fillText(`${yt.toFixed(2)}G`, 4, y + 3);
+        }
+
+        // Zone labels
+        ctx.fillStyle = 'rgba(110, 231, 183, 0.8)';
+        ctx.fillText('LOCKED-IN', gx0 + 6, gy1 - 8);
+        ctx.fillStyle = 'rgba(252, 211, 77, 0.75)';
+        ctx.fillText('HIP ROCK', xOf(6) + 5, padT + 14);
+        ctx.fillStyle = 'rgba(196, 181, 253, 0.8)';
+        ctx.fillText('STANDING', xOf(11) + 6, padT + 14);
+
+        ctx.fillStyle = '#8b97b0';
+        ctx.fillText('Lateral Saddle Sway (°) →', padL + pw / 2 - 58, h - 6);
+
+        // Plot trailing 45 samples as a comet trail
+        const trail = state.samples.slice(-45);
+        if (trail.length > 1) {
+          for (let i = 1; i < trail.length; i++) {
+            const alpha = 0.12 + 0.65 * (i / trail.length);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(xOf(trail[i - 1].sway_deg), yOf(trail[i - 1].lurch_g));
+            ctx.lineTo(xOf(trail[i].sway_deg), yOf(trail[i].lurch_g));
+            ctx.stroke();
+          }
+        }
+        for (let i = 0; i < trail.length; i++) {
+          const p = trail[i];
+          const isLast = i === trail.length - 1;
+          const x = xOf(p.sway_deg);
+          const y = yOf(p.lurch_g);
+          ctx.beginPath();
+          ctx.arc(x, y, isLast ? 6 : 2.5, 0, Math.PI * 2);
+          if (isLast) {
+            const col = p.posture === 'STANDING' ? '#a78bfa' : (p.posture === 'HIP_ROCK' ? '#fbbf24' : '#10b981');
+            ctx.fillStyle = col;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.fill();
+          }
+        }
+      }
+
+      function getVisibleSamples() {
+        if (!state.samples.length) return [];
+        if (!state.windowSec || state.windowSec <= 0) return state.samples;
+        const maxT = state.samples[state.samples.length - 1].elapsed_s;
+        const minT = maxT - state.windowSec;
+        return state.samples.filter((s) => s.elapsed_s >= minT);
+      }
+
+      function drawTimeSeries(canvasId, seriesList, opts = {}) {
+        const canvas = $(canvasId);
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const data = getVisibleSamples();
+        const padL = 42, padR = 42, padT = 10, padB = 20;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+
+        if (data.length < 1) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+          ctx.fillText('Waiting for live 1 Hz SaddlePod packets...', padL + 12, padT + ph / 2);
+          return;
+        }
+
+        const tMin = data[0].elapsed_s;
+        const tMax = Math.max(tMin + 10, data[data.length - 1].elapsed_s);
+        const xOf = (t) => padL + ((t - tMin) / (tMax - tMin)) * pw;
+
+        // Primary Y range
+        let yMax = opts.minYMax || 1.0;
+        for (const s of data) {
+          const v = seriesList[0].get(s);
+          if (v != null && v * 1.12 > yMax) yMax = v * 1.12;
+        }
+        const yOf1 = (v) => padT + ph - Math.min(1, Math.max(0, v / yMax)) * ph;
+
+        // Secondary Y range if rightAxis present
+        let yMax2 = (opts.minY2Max || 100.0);
+        if (seriesList.length > 1 && seriesList[1].rightAxis) {
+          for (const s of data) {
+            const v2 = seriesList[1].get(s);
+            if (v2 != null && v2 * 1.12 > yMax2) yMax2 = v2 * 1.12;
+          }
+        }
+        const yOf2 = (v) => padT + ph - Math.min(1, Math.max(0, v / yMax2)) * ph;
+
+        // Shade standing samples
+        ctx.fillStyle = 'rgba(139, 92, 246, 0.13)';
+        for (let i = 0; i < data.length; i++) {
+          if (data[i].sway_deg >= 11.0) {
+            const x0 = xOf(data[i].elapsed_s);
+            const x1 = i + 1 < data.length ? xOf(data[i + 1].elapsed_s) : x0 + Math.max(2, pw / Math.max(20, data.length));
+            ctx.fillRect(x0, padT, Math.max(2, x1 - x0), ph);
+          }
+        }
+
+        // Horizontal grid
+        ctx.strokeStyle = '#1b2333';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#7e8ba3';
+        ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
+        for (const frac of [0, 0.5, 1.0]) {
+          const y = padT + ph - frac * ph;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+          const val = yMax * frac;
+          ctx.fillText(opts.yFmt ? opts.yFmt(val) : val.toFixed(1), 4, y + 3);
+          if (seriesList.length > 1 && seriesList[1].rightAxis) {
+            const val2 = yMax2 * frac;
+            ctx.fillText(opts.y2Fmt ? opts.y2Fmt(val2) : Math.round(val2).toString(), padL + pw + 5, y + 3);
+          }
+        }
+
+        // Reference horizontal threshold lines
+        if (opts.thresholds) {
+          for (const th of opts.thresholds) {
+            if (th.value <= yMax) {
+              const y = yOf1(th.value);
+              ctx.save();
+              ctx.strokeStyle = th.color;
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+              ctx.restore();
+            }
+          }
+        }
+
+        // Vertical Lap transition markers
+        for (let i = 1; i < data.length; i++) {
+          if (data[i].lap !== data[i - 1].lap) {
+            const lx = xOf(data[i].elapsed_s);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(59, 130, 246, 0.65)';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.moveTo(lx, padT); ctx.lineTo(lx, padT + ph); ctx.stroke();
+            ctx.fillStyle = '#93c5fd';
+            ctx.fillText(`L${data[i].lap}`, lx + 3, padT + 10);
+            ctx.restore();
+          }
+        }
+
+        // Time ticks
+        for (const frac of [0, 0.25, 0.5, 0.75, 1.0]) {
+          const t = tMin + (tMax - tMin) * frac;
+          const x = xOf(t);
+          ctx.fillStyle = '#64748b';
+          ctx.fillText(fmtDur(t), Math.min(padL + pw - 28, Math.max(padL, x - 14)), h - 4);
+        }
+
+        // Draw lines
+        for (const sr of seriesList) {
+          const mapY = sr.rightAxis ? yOf2 : yOf1;
+          ctx.strokeStyle = sr.color;
+          ctx.lineWidth = sr.width || 1.8;
+          ctx.beginPath();
+          let started = false;
+          for (const s of data) {
+            const v = sr.get(s);
+            if (v == null) { started = false; continue; }
+            const x = xOf(s.elapsed_s);
+            const y = mapY(v);
+            if (!started) { ctx.moveTo(x, y); started = true; }
+            else { ctx.lineTo(x, y); }
+          }
+          ctx.stroke();
+        }
+      }
+
+      function renderCharts() {
+        const latest = state.samples.length ? state.samples[state.samples.length - 1] : null;
+        const hasPower = state.samples.some((s) => s.watts != null);
+
+        if (latest) {
+          $('lblChartSway').textContent = `Now: ${latest.sway_deg.toFixed(1)}° (${latest.posture})`;
+          $('lblChartLurch').textContent = `Lurch: ${latest.lurch_g.toFixed(2)} G | Chatter: ${latest.chatter_g.toFixed(2)} G`;
+          $('lblChartEff').textContent = hasPower && latest.stab_eff != null
+            ? `StabEff: ${Math.round(latest.stab_eff)} W/G | Power: ${Math.round(latest.watts || 0)} W`
+            : `Motion Penalty: ${latest.penalty.toFixed(3)}x`;
+        }
+
+        drawTimeSeries(
+          'chartSway',
+          [{ color: '#38bdf8', width: 2.0, get: (s) => s.sway_deg }],
+          {
+            minYMax: 16.0,
+            yFmt: (v) => `${v.toFixed(0)}°`,
+            thresholds: [
+              { value: 6.0, color: 'rgba(245, 158, 11, 0.55)' },
+              { value: 11.0, color: 'rgba(139, 92, 246, 0.65)' },
+            ],
+          }
+        );
+
+        drawTimeSeries(
+          'chartLurch',
+          [
+            { color: '#f59e0b', width: 2.0, get: (s) => s.lurch_g },
+            { color: '#94a3b8', width: 1.4, get: (s) => s.chatter_g },
+          ],
+          {
+            minYMax: 0.25,
+            yFmt: (v) => `${v.toFixed(2)}G`,
+          }
+        );
+
+        if (hasPower) {
+          drawTimeSeries(
+            'chartEff',
+            [
+              { color: '#10b981', width: 2.0, get: (s) => s.stab_eff },
+              { color: '#a78bfa', width: 1.5, rightAxis: true, get: (s) => s.watts },
+            ],
+            {
+              minYMax: 220,
+              minY2Max: 300,
+              yFmt: (v) => `${Math.round(v)}`,
+              y2Fmt: (v) => `${Math.round(v)}W`,
+            }
+          );
+        } else {
+          drawTimeSeries(
+            'chartEff',
+            [{ color: '#10b981', width: 2.0, get: (s) => s.penalty }],
+            {
+              minYMax: 2.2,
+              yFmt: (v) => `${v.toFixed(2)}x`,
+            }
+          );
+        }
+      }
+
+      function renderLapsAndFindings() {
+        const ev = state.evaluation;
+        if (!ev) return;
+
+        const tbody = $('lapTableBody');
+        const laps = ev.laps || [];
+        if (!laps.length) {
+          tbody.innerHTML = '<tr><td colspan="9" style="color:var(--muted);text-align:center;padding:18px;">Waiting for 1 Hz samples...</td></tr>';
+        } else {
+          const curLap = state.status.current_lap || laps[laps.length - 1].lap;
+          tbody.innerHTML = laps.map((lp) => {
+            let deltaHtml = '';
+            if (lp.delta_penalty_pct_vs_lap1 != null) {
+              const cls = lp.delta_penalty_pct_vs_lap1 <= 0 ? 'delta-good' : 'delta-bad';
+              const sign = lp.delta_penalty_pct_vs_lap1 > 0 ? '+' : '';
+              deltaHtml = ` <span class="${cls}">(${sign}${lp.delta_penalty_pct_vs_lap1.toFixed(1)}%)</span>`;
+            }
+            const effTxt = lp.stab_eff_mean != null ? `${Math.round(lp.stab_eff_mean)} W/G` : '--';
+            const pwrTxt = lp.watts_mean != null ? `${Math.round(lp.watts_mean)}W` : '--';
+            const cadTxt = lp.cadence_mean != null ? ` / ${Math.round(lp.cadence_mean)}rpm` : '';
+            const rowCls = lp.lap === curLap ? 'active-lap' : '';
+            return `<tr class="${rowCls} mono">
+              <td>#${lp.lap}</td>
+              <td style="font-family:inherit;font-weight:600;">${escapeHtml(lp.label)}</td>
+              <td class="num">${fmtDur(lp.duration_s)}</td>
+              <td class="num">${lp.seated_sway_mean.toFixed(1)}°</td>
+              <td class="num">${lp.lurch_mean.toFixed(2)} G</td>
+              <td class="num">${lp.penalty_mean.toFixed(3)}x${deltaHtml}</td>
+              <td class="num">${effTxt}</td>
+              <td class="num">${pwrTxt}${cadTxt}</td>
+              <td class="num">${lp.hip_rock_pct.toFixed(0)}%</td>
+            </tr>`;
+          }).join('');
+        }
+
+        // Standing intervals
+        const ivs = ev.standing_intervals || [];
+        const standSec = $('standingSection');
+        if (ivs.length > 0) {
+          standSec.style.display = 'block';
+          $('standingBadges').innerHTML = ivs.map((iv) => {
+            const wPart = iv.avg_watts != null ? ` &bull; ${Math.round(iv.avg_watts)}W` : '';
+            return `<span class="tag stand mono">#${iv.index} ${fmtDur(iv.start_elapsed_s)}–${fmtDur(iv.end_elapsed_s)} (${iv.duration_s}s): ${iv.avg_sway_deg.toFixed(1)}° sway${wPart}</span>`;
+          }).join('');
+        } else {
+          standSec.style.display = 'none';
+        }
+
+        // Fatigue drift subtitle
+        const fd = ev.fatigue_drift;
+        if (fd && fd.available) {
+          const penSign = fd.penalty_drift_pct > 0 ? '+' : '';
+          let txt = `1st→2nd Half Seated: Sway ${fd.first_half_sway_deg.toFixed(1)}°→${fd.second_half_sway_deg.toFixed(1)}° | Penalty ${penSign}${fd.penalty_drift_pct.toFixed(1)}%`;
+          if (fd.cardiac_decoupling_pct != null) {
+            const cSign = fd.cardiac_decoupling_pct > 0 ? '+' : '';
+            txt += ` | Pw:HR ${cSign}${fd.cardiac_decoupling_pct.toFixed(1)}%`;
+          }
+          $('driftSubtitle').textContent = txt;
+        }
+
+        // Findings
+        const findings = ev.findings || [];
+        $('findingsList').innerHTML = findings.map((f) => `
+          <div class="finding-item ${f.severity}">
+            <div class="finding-title">${escapeHtml(f.title)}</div>
+            <div class="finding-detail">${escapeHtml(f.detail)}</div>
+          </div>
+        `).join('');
+      }
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderAll() {
+        renderHeaderAndKpis();
+        renderBullseye();
+        renderCharts();
+        renderLapsAndFindings();
+      }
+
+      // Wire UI Controls
+      document.querySelectorAll('.win-btns button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.win-btns button').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.windowSec = Number(btn.dataset.win || 0);
+          renderCharts();
+        });
+      });
+
+      window.addEventListener('resize', () => renderAll());
+
+      if (STATIC_SNAP) {
+        $('liveToolbar').style.display = 'none';
+        applyFullSnapshot(STATIC_SNAP);
+        return;
+      }
+
+      $('btnTare').addEventListener('click', () => postApi('/api/tare'));
+      $('btnSync').addEventListener('click', () => postApi('/api/sync-clock'));
+      $('btnKeepalive').addEventListener('click', () => postApi('/api/toggle-keepalive'));
+      $('btnDump').addEventListener('click', () => postApi('/api/dump-flash', { clear: false }));
+
+      const triggerNewLap = () => {
+        const inp = $('inpLapLabel');
+        const label = inp.value.trim();
+        postApi('/api/lap', { label });
+        inp.value = '';
+      };
+      $('btnNewLap').addEventListener('click', triggerNewLap);
+      $('inpLapLabel').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') triggerNewLap();
+      });
+
+      const triggerSetWatts = () => {
+        const val = $('inpWatts').value.trim();
+        postApi('/api/watts', { watts: val === '' ? null : Number(val) });
+      };
+      $('btnSetWatts').addEventListener('click', triggerSetWatts);
+      $('inpWatts').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') triggerSetWatts();
+      });
+      $('btnClearWatts').addEventListener('click', () => {
+        $('inpWatts').value = '';
+        postApi('/api/watts', { watts: null });
+      });
+
+      // Hydrate initial state + connect realtime SSE stream + auto-refresh watchdog
+      async function pollStateFallback() {
+        try {
+          const res = await fetch('/api/state', { cache: 'no-store' });
+          if (res.ok) {
+            const snap = await res.json();
+            applyFullSnapshot(snap);
+            if (snap.mode === 'replay') {
+              ['btnTare', 'btnSync', 'btnKeepalive', 'btnDump', 'btnNewLap', 'btnSetWatts', 'btnClearWatts'].forEach((id) => {
+                $(id).disabled = true;
+              });
+            }
+          }
+        } catch (_e) {
+          // Watchdog will retry cleanly
+        }
+      }
+
+      function connectRealtimeSse() {
+        const es = new EventSource('/api/events');
+        es.onopen = () => {
+          state.sseConnected = true;
+          renderHeaderAndKpis();
+        };
+        es.addEventListener('init', (ev) => {
+          state.sseConnected = true;
+          applyFullSnapshot(JSON.parse(ev.data));
+        });
+        es.addEventListener('sample', (ev) => {
+          const msg = JSON.parse(ev.data);
+          if (msg.sample) state.samples.push(msg.sample);
+          if (msg.status) state.status = { ...state.status, ...msg.status };
+          if (msg.evaluation) state.evaluation = msg.evaluation;
+          state.lastUpdateMs = Date.now();
+          renderAll();
+        });
+        es.addEventListener('status', (ev) => {
+          const msg = JSON.parse(ev.data);
+          if (msg.status) state.status = { ...state.status, ...msg.status };
+          if (msg.evaluation) state.evaluation = msg.evaluation;
+          state.lastUpdateMs = Date.now();
+          renderAll();
+        });
+        es.onerror = () => {
+          state.sseConnected = false;
+          renderHeaderAndKpis();
+        };
+      }
+
+      pollStateFallback();
+      connectRealtimeSse();
+
+      // Auto-refresh fallback watchdog if SSE connection stalls or tab wakes from sleep
+      setInterval(() => {
+        if (!state.sseConnected || Date.now() - state.lastUpdateMs > 3500) {
+          pollStateFallback();
+        }
+      }, 3000);
+    })();
+  </script>
+</body>
+</html>

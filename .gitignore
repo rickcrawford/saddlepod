@@ -20,3 +20,10 @@ firmware/v2-v3-zephyr/.west/
 
 # Arduino build cache
 firmware/v1-esp32-prototype/build/
+
+# Python / uv trainer evaluation tool
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+trainer-eval/sessions/

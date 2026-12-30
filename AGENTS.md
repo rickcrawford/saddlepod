@@ -31,6 +31,7 @@ saddlepod/
 │   └── source/
 │       ├── SaddlePodApp.mc           # Live display + Stability Efficiency calculation + FIT recording
 │       └── SaddlePodBleDelegate.mc   # BLE scan/pair, CCCD enable, Little-Endian 20B decoder
+├── trainer-eval/                     # uv Python macOS BLE (bleak) capture + auto-refreshing Realtime SPA & trainer evaluator
 ├── web-debugger/
 │   └── index.html                    # Zero-build Web Bluetooth console (live gauges, 0x03 tare, 0x04 keepalive, /ride.bin dump)
 └── backend-go/
@@ -50,12 +51,13 @@ saddlepod/
   - Telemetry / Dump TX (`NOTIFY`): `6E400003-B5A3-F393-E0A9-E50E24DCCA9E`
 - **20-Byte Default ATT Limit:** The live 1 Hz telemetry notification on `6E400003-...` is **20 bytes** and **must never exceed 20 bytes** so Garmin Connect IQ and Hammerhead `karoo-ext` clients can subscribe without MTU negotiation.
 - **Onboard Flash Format (`/ride.bin`):** Sequential **24-byte packed `RideRecord` structs** (`uint32 unixSec` at bytes `0..3` followed by the exact 20-byte live telemetry payload at bytes `4..23`). Bulk dump (`0x01`) streams 240-byte chunks (10 records/chunk @ MTU 247) terminated by 4-byte `"EOF\0"`.
-- **Atomic Update Rule:** Any change to byte offsets, scaling factors, bit-packing (`surfAndDrop`), or control opcodes (`4-byte UTC sync`, `0x01` dump, `0x02` clear, `0x03` 3D auto-tare, `0x04` keepalive toggle) **must** be updated simultaneously in all five places:
+- **Atomic Update Rule:** Any change to byte offsets, scaling factors, bit-packing (`surfAndDrop`), or control opcodes (`4-byte UTC sync`, `0x01` dump, `0x02` clear, `0x03` 3D auto-tare, `0x04` keepalive toggle) **must** be updated simultaneously in all six places:
   1. `docs/PROTOCOL.md`
   2. `firmware/v1-esp32-prototype/SaddlePodV1/SaddlePodV1.ino` (`struct RideRecord` and `((const uint8_t*)&rec) + 4`)
   3. `garmin-connectiq/source/SaddlePodBleDelegate.mc` & `SaddlePodApp.mc` (plus `fitContributions.xml` if fields change)
   4. `web-debugger/index.html` (`onNotify` `DataView` offsets and control writes)
   5. `backend-go/main.go` (`recordSize` and `parseBinaryPodLog`)
+  6. `trainer-eval/src/saddlepod_trainer/protocol.py` (`LIVE_PACKET_STRUCT`, `FLASH_RECORD_STRUCT`, and control constants)
 
 ---
 
@@ -123,6 +125,17 @@ Single static file (`web-debugger/index.html`, no bundler). Serve over `http://l
 ```bash
 uv run python -m http.server 8000 -d web-debugger
 # Open http://localhost:8000
+```
+
+### macOS BLE Indoor Trainer Capture & Realtime SPA (`trainer-eval/`)
+`uv`-managed Python package (`bleak` CoreBluetooth + embedded `asyncio` HTTP/SSE Realtime SPA):
+```bash
+cd trainer-eval
+uv sync
+uv run pytest
+uv run saddlepod-trainer capture --simulate --open   # No-hardware live SPA demo (http://localhost:8765)
+uv run saddlepod-trainer scan                        # Discover V1 SaddlePod & BLE trainer sensors
+uv run saddlepod-trainer capture --open              # Live V1 BLE capture + Realtime SPA + CSV/HTML export
 ```
 
 ### Garmin Connect IQ (`garmin-connectiq/`)

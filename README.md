@@ -32,6 +32,7 @@ When paired alongside your existing **Power, Cadence, Heart Rate, and GPS** stre
 | **[`docs/HARDWARE_ROADMAP_AND_BOM.md`](docs/HARDWARE_ROADMAP_AND_BOM.md)** | ANT+ clock (`32.768 kHz ±20 ppm`) & hardware requirements, Shake-to-Wake UX, **V2 Custom 2-Layer CR2032 2-Button PCB (`~$7.15`)** & **V3 `nRF54L15` (`~$4.85`)** BOM + power budget |
 | **[`docs/TELEMETRY_INTEGRATIONS_AND_OVERLAYS.md`](docs/TELEMETRY_INTEGRATIONS_AND_OVERLAYS.md)** | Full firmware **state diagram**, physics of all 12 metrics, example charts, **Garmin / Strava / Karoo / Wahoo** integration, **Standalone App** design & **GoPro / DJI / Insta360 Video HUD Overlays** |
 | **[`docs/PROTOCOL.md`](docs/PROTOCOL.md)** | Binary contract: 20-byte 1 Hz BLE live packet, control opcodes (`0x01..0x04`), 24-byte `/ride.bin` flash struct & `4 Hz` 8-byte ANT+ pages |
+| **[`trainer-eval/README.md`](trainer-eval/README.md)** | **macOS BLE Indoor Trainer App (`uv` + `bleak`):** connects to V1 SaddlePod (+ optional BLE Power/FTMS/HRM), serves an **auto-refreshing Realtime SPA**, records 1 Hz CSVs, and runs A/B bike-fit evaluations |
 | **[`FUTURE.md`](FUTURE.md)** | Multi-sensor fusion roadmap (`$0` BOM Power/Cadence/HRM/GPS algorithms), sub-`$1` coin-cell sensor explorations (`Qvar` seated presence, `0.4 µA` `SHT40` RH, 3-axis mag) & Pro radar/ToF concepts |
 | **[`GTM.md`](GTM.md)** | V3 commercialization playbook: EVT→DVT→PVT gates, FCC/BLE/ANT+ & **UL 4200A (Reese's Law)** CR2032 certifications, `4.5s` factory pogo jig, unit economics (`$99/$119` zero-subscription pricing) & 5-phase ORB launch |
 
@@ -107,6 +108,7 @@ saddlepod/
 │   ├── v1-esp32-prototype/SaddlePodV1/           # ESP32 200 Hz IMU + 1 Hz Baro, BOOT button, 0.66" OLED, LittleFS, NimBLE
 │   └── v2-v3-zephyr/                             # nRF Connect SDK v2.9.0 + Garmin sdk-ant (V2 2-button CR2032 & V3 nRF54L15)
 ├── garmin-connectiq/                             # Monkey C SimpleDataField (20B BLE -> live field + 12 FIT developer fields)
+├── trainer-eval/                                 # macOS BLE (bleak) capture + auto-refreshing Realtime SPA & indoor trainer evaluator
 ├── web-debugger/                                 # Zero-build Web Bluetooth console (live gauges, tare, keepalive, /ride.bin dump)
 └── backend-go/                                   # Go 1.23 stdlib Strava webhook + deterministic 24B /ride.bin stream joiner
 ```
@@ -156,7 +158,38 @@ west build -b nrf52840dk/nrf52840 -- -DDTC_OVERLAY_FILE=boards/v2_custom_cr2032.
 west build -b nrf54l15dk/nrf54l15/cpuapp -- -DOVERLAY_CONFIG=prj_v3_cr2032.conf
 ```
 
-### 3. Run Web Bluetooth Console (`uv`), Go Strava Joiner & Garmin CIQ Build
+### 3. Test on an Indoor Trainer from macOS BLE + Realtime Telemetry SPA (`trainer-eval/`)
+
+*(Full step-by-step indoor trainer workflow, SPA controls, and A/B bike-fit testing guide in **[`trainer-eval/README.md`](trainer-eval/README.md)**.)*
+
+Connect your Mac directly to **SaddlePod V1** over native macOS CoreBluetooth (`bleak` via `uv`) and open the **auto-refreshing Realtime Single-Page App** (`http://localhost:8765`) in **Safari, Chrome, Firefox, or an iPhone/iPad on your handlebars** — with live **2D Pelvic Stability Target**, rolling 1 Hz charts, 1-click **3D Auto-Tare (`0x03`)**, live **Setup Lap** tagging, manual **ERG Watts** entry, and automatic CSV + standalone HTML report saving:
+
+```bash
+cd trainer-eval
+uv sync
+
+# 1. Preview the Realtime SPA immediately without hardware (simulated 20B BLE stream):
+uv run saddlepod-trainer capture --simulate --open
+
+# 2. Scan macOS Bluetooth for V1 SaddlePod & nearby BLE trainers/power/HR sensors
+#    (close Chrome web-debugger & disconnect Garmin first so V1 NimBLE is advertising):
+uv run saddlepod-trainer scan
+
+# 3. Connect to V1 SaddlePod + launch the Realtime SPA (http://localhost:8765):
+uv run saddlepod-trainer capture --open
+
+# Optional: also pair a BLE Cycling Power (0x1818) / FTMS trainer (0x1826) + BLE HRM (0x180D):
+uv run saddlepod-trainer capture --with-power --with-hr --open
+
+# Optional: serve the Realtime SPA over Wi-Fi to a phone/iPad on your handlebars:
+uv run saddlepod-trainer capture --host 0.0.0.0 --port 8765
+
+# 4. Dump V1 onboard /ride.bin over BLE (0x01) or A/B compare saved trainer CSVs:
+uv run saddlepod-trainer dump --open
+uv run saddlepod-trainer eval sessions/run_a.csv sessions/run_b.csv --html sessions/ab_report.html
+```
+
+### 4. Run Web Bluetooth Console (`uv`), Go Strava Joiner & Garmin CIQ Build
 
 ```bash
 # Web Bluetooth live gauges + /ride.bin extractor (open http://localhost:8000 in Chrome/Edge)
