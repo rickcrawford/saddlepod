@@ -29,6 +29,7 @@ When paired alongside your existing **Power, Cadence, Heart Rate, and GPS** stre
 | Guide | What It Covers |
 | :--- | :--- |
 | **[`docs/V1_ESP32_BUILD_GUIDE.md`](docs/V1_ESP32_BUILD_GUIDE.md)** | Step-by-step V1 7-color split-pack wiring, macOS CLI (`arduino-cli`) programming, external `0.66"` OLED & `BOOT` button guide |
+| **[`docs/V1_HEADLESS_ESP32_WIRING_GUIDE.md`](docs/V1_HEADLESS_ESP32_WIRING_GUIDE.md)** | Simplified 5-color V1 `ESP32-WROOM-32` headless/silent wiring guide (**no OLED, no buzzer, uncut `MPL3115A2`**) |
 | **[`docs/HARDWARE_ROADMAP_AND_BOM.md`](docs/HARDWARE_ROADMAP_AND_BOM.md)** | ANT+ clock (`32.768 kHz ±20 ppm`) & hardware requirements, Shake-to-Wake UX, **V2 Custom 2-Layer CR2032 2-Button PCB (`~$7.15`)** & **V3 `nRF54L15` (`~$4.85`)** BOM + power budget |
 | **[`docs/TELEMETRY_INTEGRATIONS_AND_OVERLAYS.md`](docs/TELEMETRY_INTEGRATIONS_AND_OVERLAYS.md)** | Full firmware **state diagram**, physics of all 12 metrics, example charts, **Garmin / Strava / Karoo / Wahoo** integration, **Standalone App** design & **GoPro / DJI / Insta360 Video HUD Overlays** |
 | **[`docs/PROTOCOL.md`](docs/PROTOCOL.md)** | Binary contract: 20-byte 1 Hz BLE live packet, control opcodes (`0x01..0x04`), 24-byte `/ride.bin` flash struct & `4 Hz` 8-byte ANT+ pages |
@@ -100,6 +101,7 @@ saddlepod/
 ├── GTM.md                                        # V3 EVT->PVT, FCC/BLE/ANT+/UL 4200A certs, COGS & ORB launch plan
 ├── docs/
 │   ├── V1_ESP32_BUILD_GUIDE.md                   # Step-by-step V1 7-color wiring, macOS CLI flashing & trailhead tare
+│   ├── V1_HEADLESS_ESP32_WIRING_GUIDE.md         # Simplified 5-color V1 ESP32-WROOM-32 wiring (no OLED, no buzzer, uncut MPL3115A2)
 │   ├── HARDWARE_ROADMAP_AND_BOM.md               # ANT+ clocks, Shake-to-Wake, V2 Custom CR2032 PCB & V3 cost/power BOM
 │   ├── TELEMETRY_INTEGRATIONS_AND_OVERLAYS.md    # State diagram, metrics math, Garmin/Strava/App & GoPro/DJI HUD overlays
 │   ├── PROTOCOL.md                               # BLE UUIDs, 20B packet, commands, 24B /ride.bin & 4Hz ANT+ pages

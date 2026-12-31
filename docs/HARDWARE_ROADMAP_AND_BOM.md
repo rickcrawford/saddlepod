@@ -1,6 +1,6 @@
 # Hardware Build Guide, V2 Custom CR2032 PCB & Cost/Performance BOM
 
-> **Building V1 on an ESP32 right now?** Follow **[`V1_ESP32_BUILD_GUIDE.md`](V1_ESP32_BUILD_GUIDE.md)** for the complete 7-color split-pack wiring schematic, macOS CLI (`arduino-cli`) flashing instructions, bench tests, and `BOOT` button / `0.66"` OLED debug guide.
+> **Building V1 on an ESP32 right now?** Follow **[`V1_ESP32_BUILD_GUIDE.md`](V1_ESP32_BUILD_GUIDE.md)** for the full 7-color split-pack build (with external `0.66"` OLED & buzzer), or **[`V1_HEADLESS_ESP32_WIRING_GUIDE.md`](V1_HEADLESS_ESP32_WIRING_GUIDE.md)** for the simplified **5-wire headless/buzzerless `ESP32-WROOM-32` build (with uncut `MPL3115A2`)**.
 >
 > **Looking for metrics math, state diagrams, Garmin/Strava sync, standalone app & GoPro/DJI video overlays?** See **[`TELEMETRY_INTEGRATIONS_AND_OVERLAYS.md`](TELEMETRY_INTEGRATIONS_AND_OVERLAYS.md)**.
 >

@@ -5,7 +5,7 @@ End-to-end instructions to prep, color-wire, program from the **macOS terminal (
 - **Wemos `0.66" 64×48` `SSD1306` OLED** (on a short external lead outside the pack — *not* on the handlebars)
 - **3 SparkFun I2C Sensors on Wires:** **`MMA8452Q`** accelerometer (`0x1D`) + **`ITG-3200`** gyroscope (`0x69`) rigidly co-aligned on a small sled, plus **`MPL3115A2`** barometric altimeter (`0x60`, inside the vented pack or on the sled)
 
-*(Note: **V2 and V3 are strictly headless with zero screen.** Only V1 uses the optional `0.66"` I2C debug OLED.)*
+*(Note: **V2 and V3 are strictly headless with zero screen.** Only V1 uses the optional `0.66"` I2C debug OLED. **Building V1 headless without the OLED screen, without the buzzer, and with an uncut `MPL3115A2` on `ESP32-WROOM-32`?** Follow **[`V1_HEADLESS_ESP32_WIRING_GUIDE.md`](V1_HEADLESS_ESP32_WIRING_GUIDE.md)** instead.)*
 
 ---
 
